@@ -1,0 +1,91 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8" />
+    <title>Proje Takibi</title>
+    <link rel="stylesheet" href="/view/css/style.css" />
+</head>
+<body>
+
+    <div id="navbarAlani"></div>
+    <div id="icerikAlani"></div>
+
+    <script>
+
+        fetch("/View/Partials/navbar.html")
+            .then(response => response.text())
+            .then(data => {
+                document.getElementById("navbarAlani").innerHTML = data;
+
+                
+                const sekmeler = document.querySelectorAll(".tab");
+                sekmeler.forEach(tab => {
+                    tab.addEventListener("click", () => {
+                        const hedef = tab.getAttribute("data-target");
+                        const htmlYolu = `/View/html/${hedef}.html`;
+                        sayfaYukle(htmlYolu);
+                        history.pushState(null, "", htmlYolu);
+                       
+                    });
+                });
+            });
+
+        function sayfaYukle(sayfa) {
+            fetch(sayfa)
+                .then(response => {
+                    if (!response.ok) throw new Error(`Sayfa bulunamadı: ${sayfa}`);
+                    return response.text();
+                })
+                .then(data => {
+                    document.getElementById("icerikAlani").innerHTML = data;
+        //burda karar verse kime yönlendireceğine 
+
+                    const script = document.createElement("script");
+                    script.type = "module";
+
+                    if (sayfa.includes("proje.html")) {
+                        script.src = "/View/js/proje.js";
+                    } else if (sayfa.includes("is.html")) {
+                        script.src = "/View/js/is.js";
+                    } else if (sayfa.includes("calisma.html")) {
+                        script.src = "/View/js/calisma.js";
+                    }
+                    script.onload = () => {
+                        requestAnimationFrame(() => {
+                            if (sayfa.includes("proje.html") && window.initProje) {
+                                window.initProje();
+                            } else if (sayfa.includes("calisma.html") && window.initCalisma) {
+                                window.initCalisma();
+                            } else if (sayfa.includes("is.html") && window.initIs) {
+                                window.initIs();
+                            }
+                        });
+                    };
+
+                    document.body.appendChild(script);
+                })
+                .catch(err => {
+                    document.getElementById("icerikAlani").innerHTML = `<p style="color:red;">${err.message}</p>`;
+                });
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const mevcutYol = window.location.pathname;
+
+            if (mevcutYol.includes("calisma.html")) {
+                sayfaYukle("/View/html/calisma.html");
+            } else if (mevcutYol.includes("is.html")) {
+                sayfaYukle("/View/html/is.html");
+            } else {
+                sayfaYukle("/View/html/proje.html");
+                history.replaceState(null, "", "/View/html/proje.html");
+            }
+        });
+
+        window.onpopstate = () => {
+            sayfaYukle(window.location.pathname);
+        };
+    </script>
+ 
+</body>
+</html>

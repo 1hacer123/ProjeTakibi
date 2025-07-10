@@ -1,0 +1,420 @@
+import { formatDate } from './formatDate.js';
+
+interface Proje {
+    ProjeId: number;
+    IsOnceligi: string;
+    KisiId: number;
+    PlanlananBaslangic: Date;
+    PlanlananBitis: Date;
+    GerceklesenBaslangic: Date;
+    GerceklesenBitis: Date;
+    Dokuman: string;
+}
+
+interface Is {
+    IsId: number;
+    Ad: string;
+    TurId: number;
+    Sure: number;
+    AnalizDokumani: string;
+    PlanlananBaslangic: Date;
+    PlanlananBitis: Date;
+    GerceklesenBaslangic: Date;
+    GerceklesenBitis: Date;
+    CalismaId: number;
+
+}
+interface Calisma {
+    CalismaId: number;
+    CalismaAd: string;
+    ProjeId: number;
+    Dokuman: string;
+    PlanlananBaslangic: Date;
+    PlanlananBitis: Date;
+    GerceklesenBaslangic: Date;
+    GerceklesenBitis: Date;
+
+}
+enum IsTuru {
+    Analiz = 0,
+    Test = 1,
+    Yazilim = 2,
+    Destek = 3
+}
+
+declare global {
+    interface Window {
+        toggleIsEkleForm: () => void;
+        isGuncelle: (id: number) => void;
+        isSil: (id: number) => void;
+        toggleDetay: (id: string) => void;
+        initIs: () => void;
+
+    }
+}
+window.toggleIsEkleForm = function () {
+    const form = document.getElementById("isEkleForm");
+    if (form) {
+        form.style.display = (form.style.display === "none") ? "block" : "none";
+    }
+};
+
+//ÝÞ LÝSTELE
+export function initIs() {
+    console.log("initIs çalýþtý");
+    const islisteleBtn = document.getElementById("isListeleBtn") as HTMLButtonElement;
+    if (!islisteleBtn) {
+        console.error("Listele butonu bulunamadý.");
+        return;
+    }
+
+   
+    islisteleBtn.addEventListener("click", async () => {
+        try {
+            const response = await fetch("/Is");
+            const gelenVeri = await response.json();
+
+            const isler: Is[] = gelenVeri.map((i: any) => ({
+                IsId: i.isId,
+                Ad: i.ad,
+                TurId: i.turId,
+                Sure: i.sure,
+                AnalizDokumani: i.analizDokumani,
+                PlanlananBaslangic: new Date(i.planlananBaslangic),
+                PlanlananBitis: new Date(i.planlananBitis),
+                GerceklesenBaslangic: new Date(i.gerceklesenBaslangic),
+                GerceklesenBitis: new Date(i.gerceklesenBitis),
+                CalismaId: i.calismaId
+            }));
+
+            isleriGoster(isler);
+        } catch (err) {
+            console.error("Ýþler alýnýrken hata:", err);
+        }
+    });
+    //ekle için ekledik
+    const isEkleBtn = document.getElementById("isEkleBtn") as HTMLButtonElement;
+    isEkleBtn?.addEventListener("click", async () => {
+        const planBaslangicInput = document.getElementById("eklePlanBaslangic") as HTMLInputElement;
+        const planBitisInput = document.getElementById("eklePlanBitis") as HTMLInputElement;
+
+
+        const planBaslangic = new Date(planBaslangicInput.value);
+        const planBitis = new Date(planBitisInput.value);
+
+        if (planBitis < planBaslangic) {
+            alert("Planlanan bitiþ tarihi baþlangýçtan önce olamaz!");
+            return;
+        }
+        const formData = new FormData();
+        if (!isEkleBtn) {
+            console.error("iþ ekle butonuna ulaþýlmadý")
+        }
+
+
+        formData.append("Ad", (document.getElementById("ekleAd") as HTMLInputElement).value);
+        formData.append("TurId", (document.getElementById("ekleTurId") as HTMLInputElement).value);
+        formData.append("PlanlananBaslangic", planBaslangicInput.value);
+        formData.append("PlanlananBitis", planBitisInput.value);
+        formData.append("GerceklesenBaslangic", (document.getElementById("ekleGercekBaslangic") as HTMLInputElement).value);
+        formData.append("GerceklesenBitis", (document.getElementById("ekleGercekBitis") as HTMLInputElement).value);
+        formData.append("Sure", (document.getElementById("ekleSure") as HTMLInputElement).value);
+        formData.append("CalismaId", (document.getElementById("eklecalismaId") as HTMLInputElement).value);
+         
+        const fileInput = document.getElementById("ekleAnalizDokuman") as HTMLInputElement;
+        if (fileInput.files && fileInput.files.length > 0) {
+            formData.append("Dokuman", fileInput.files[0]);
+        }
+
+        const res = await fetch("/Is", {
+            method: "POST",
+            body: formData
+        });
+
+        if (res.ok) {
+            alert("Ýþ eklendi!");
+            location.reload();
+        } else {
+            const errorText = await res.text();
+            alert("Ekleme hatasý:\n" + errorText);
+            console.error(errorText);
+        }
+    });
+    //güncelle kaydet kýsmý
+    const isGuncelleBtn = document.getElementById("isGuncelleBtn") as HTMLButtonElement;
+    isGuncelleBtn?.addEventListener("click", async () => {
+        const idStr = (document.getElementById("isguncelleId") as HTMLInputElement).value;
+
+        const planBaslangicStr = (document.getElementById("isguncellePlanBaslangic") as HTMLInputElement).value;
+        const planBitisStr = (document.getElementById("isguncellePlanBitis") as HTMLInputElement).value;
+
+        const planBaslangic = new Date(planBaslangicStr);
+        const planBitis = new Date(planBitisStr);
+
+        if (planBitis < planBaslangic) {
+            alert("Planlanan bitiþ tarihi baþlangýçtan önce olamaz!");
+            return;
+        }
+        if (!isGuncelleBtn) {
+            console.error("Kaydet Butonu bulunamadý.")
+        }
+        const id = parseInt(idStr)
+        if (isNaN(id)) {
+            alert("geçerli ýd girilmedii")
+        }
+
+        const formData = new FormData();
+
+        formData.append("Ad", (document.getElementById("isguncelleAd") as HTMLInputElement).value);
+        formData.append("TurId", (document.getElementById("isguncelleTurId") as HTMLSelectElement).value);
+        formData.append("PlanlananBaslangic", planBaslangicStr);
+        formData.append("PlanlananBitis", planBitisStr);
+        formData.append("GerceklesenBaslangic", (document.getElementById("isguncelleGercekBaslangic") as HTMLInputElement).value);
+        formData.append("GerceklesenBitis", (document.getElementById("isguncelleGercekBitis") as HTMLInputElement).value);
+        formData.append("Sure", (document.getElementById("isguncelleSure") as HTMLInputElement).value);
+        formData.append("CalismaId", (document.getElementById("isguncelleCalismaId") as HTMLInputElement).value);
+
+
+        const fileInput = document.getElementById("isguncelleAnalizDokuman") as HTMLInputElement;
+        if (fileInput.files && fileInput.files.length > 0) {
+            formData.append("Dokuman", fileInput.files[0]);
+        }
+
+        try {
+            const res = await fetch(`/Is/${idStr}`, {
+                method: "PUT",
+                body: formData
+            });
+
+            if (res.ok) {
+                alert("Ýþ güncellendi!");
+                location.reload();
+            } else {
+                const hataMesaji = await res.text();
+                alert("Güncelleme hatasý!");
+                console.error("Sunucu hatasý:", hataMesaji);
+            }
+        } catch (error) {
+            console.error("Hata oluþtu:", error);
+        }
+
+    });
+
+
+}
+
+
+function isleriGoster(isler: Is[]) {
+    const container = document.getElementById("isAlani")!;
+    container.innerHTML = "";
+
+    const table = document.createElement("table");
+    table.border = "1";
+    table.innerHTML = `
+      <thead>
+        <tr>
+          <th>Id</th>
+          <th>Is Turu</th>
+          <th>Ad</th>
+          <th>Analiz Doküman</th>  
+          <th>Plan. Baslangic</th>
+          <th>Plan. Bitis</th>
+          <th>Gercek Baslangic</th>
+          <th>Gercek Bitis</th>
+          <th>Sure</th>
+
+          <th>Islem</th>
+        </tr>
+      </thead>
+    `;
+
+    const tbody = document.createElement("tbody");
+    isler.forEach(i => {
+        const row = document.createElement("tr");
+        const isTuru = IsTuru[i.TurId];
+        row.innerHTML = `
+    <td>${i.IsId}</td>
+
+     <td>${isTuru}</td>
+    <td>${i.Ad}</td> 
+    <td><a href="/dokumanlar/${i.AnalizDokumani}" target="_blank">${i.AnalizDokumani}</a></td>
+    <td>${formatDate(i.PlanlananBaslangic)}</td>
+    <td>${formatDate(i.PlanlananBitis)}</td>
+    <td>${formatDate(i.GerceklesenBaslangic)}</td>
+    <td>${formatDate(i.GerceklesenBitis)}</td>
+    <td>${i.Sure}</td>
+
+    <td>
+      <button onclick="isGetir(${i.IsId})">Güncelle</button>
+      <button onclick="isSil(${i.IsId})">Sil</button> 
+    </td>
+    `;//projeye de ekleyeceðiz
+        tbody.appendChild(row);
+
+    });
+    table.appendChild(tbody);
+    container.appendChild(table);
+}
+//GÜNCELLE
+(window as any).isGetir = async function (id: number) {
+    try {
+        const response = await fetch(`/Is/${id}`);
+        if (!response.ok) {
+            const hataMesaji = await response.text();
+            throw new Error(hataMesaji);
+        }
+
+        const gelenIs = await response.json();
+        console.log("Gelen iþ (ham):", gelenIs); 
+
+       
+        const is = {
+            IsId: gelenIs.isId,
+            Ad: gelenIs.ad,
+            TurId: gelenIs.turId,
+            AnalizDokumani: gelenIs.analizDokumani,
+            PlanlananBaslangic: new Date(gelenIs.planlananBaslangic),
+            PlanlananBitis: new Date(gelenIs.planlananBitis),
+            GerceklesenBaslangic: new Date(gelenIs.gerceklesenBaslangic),
+            GerceklesenBitis: new Date(gelenIs.gerceklesenBitis),
+            Sure: gelenIs.sure,
+            CalismaId: gelenIs.calismaId
+        };
+
+        const form = document.getElementById("isguncelleFormAlani") as HTMLElement;
+        form.style.display = "block";
+
+        (document.getElementById("isguncelleId") as HTMLInputElement).value = is.IsId.toString();
+        (document.getElementById("isguncelleTurId") as HTMLSelectElement).value = is.TurId.toString();
+        (document.getElementById("isguncelleAd") as HTMLInputElement).value = is.Ad;
+        (document.getElementById("mevcutDokumanBilgi") as HTMLElement).innerText = `Mevcut dosya: ${is.AnalizDokumani}`;
+        (document.getElementById("isguncellePlanBaslangic") as HTMLInputElement).value = is.PlanlananBaslangic.toISOString().split("T")[0];
+        (document.getElementById("isguncellePlanBitis") as HTMLInputElement).value = is.PlanlananBitis.toISOString().split("T")[0];
+        (document.getElementById("isguncelleGercekBaslangic") as HTMLInputElement).value = is.GerceklesenBaslangic.toISOString().split("T")[0];
+        (document.getElementById("isguncelleGercekBitis") as HTMLInputElement).value = is.GerceklesenBitis.toISOString().split("T")[0];
+        (document.getElementById("isguncelleSure") as HTMLInputElement).value = is.Sure.toString();
+
+    } catch (err) {
+        alert("Ýþ getirilemedi.");
+        console.error("Ýþ getirilemedi. Hata:", err);
+    }
+};
+/*
+document.addEventListener("DOMContentLoaded", () => {
+    document.getElementById("isGuncelleBtn")?.addEventListener("click", async () => {
+        const idStr = (document.getElementById("isguncelleId") as HTMLInputElement).value;
+
+        const planBaslangicStr = (document.getElementById("isguncellePlanBaslangic") as HTMLInputElement).value;
+        const planBitisStr = (document.getElementById("isguncellePlanBitis") as HTMLInputElement).value;
+
+        const planBaslangic = new Date(planBaslangicStr);
+        const planBitis = new Date(planBitisStr);
+
+        if (planBitis < planBaslangic) {
+            alert("Planlanan bitiþ tarihi baþlangýçtan önce olamaz!");
+            return;
+        }
+
+        const formData = new FormData();
+
+        formData.append("Ad", (document.getElementById("isguncelleAd") as HTMLInputElement).value);
+        formData.append("TurId", (document.getElementById("isguncelleTurId") as HTMLSelectElement).value);
+        formData.append("PlanlananBaslangic", planBaslangicStr);
+        formData.append("PlanlananBitis", planBitisStr);
+        formData.append("GerceklesenBaslangic", (document.getElementById("isguncelleGercekBaslangic") as HTMLInputElement).value);
+        formData.append("GerceklesenBitis", (document.getElementById("isguncelleGercekBitis") as HTMLInputElement).value);
+        formData.append("Sure", (document.getElementById("isguncelleSure") as HTMLInputElement).value);
+
+        const fileInput = document.getElementById("isguncelleAnalizDokuman") as HTMLInputElement;
+        if (fileInput.files && fileInput.files.length > 0) {
+            formData.append("Dokuman", fileInput.files[0]);
+        }
+
+        try {
+            const res = await fetch(`/Is/${idStr}`, {
+                method: "PUT",
+                body: formData
+            });
+
+            if (res.ok) {
+                alert("Ýþ güncellendi!");
+                location.reload();
+            } else {
+                const hataMesaji = await res.text();
+                alert("Güncelleme hatasý!");
+                console.error("Sunucu hatasý:", hataMesaji);
+            }
+        } catch (error) {
+            console.error("Hata oluþtu:", error);
+        }
+    });
+});
+*/
+
+////SÝLMEE KISMI 
+async function isSil(isId: number) {
+    if (!confirm('Bu iþi silmek istediðine emin misin?')) {
+        return;
+    }
+
+    try {
+        const response = await fetch(`/Is/${isId}`, {
+            method: 'DELETE'
+        });
+
+        if (response.ok) {
+            alert('Ýþ baþarýyla silindi.');
+
+        } else {
+            alert('Silme iþlemi baþarýsýz oldu.');
+        }
+    } catch (error) {
+        alert('Sunucuya baðlanýrken hata oluþtu.');
+    }
+}
+(window as any).initIs = initIs;
+(window as any).isSil = isSil;
+//iþ ekle kýsmý
+/*
+getElementById("isEkleBtn")?.addEventListener("click", async () => {
+    const planBaslangicInput = document.getElementById("eklePlanBaslangic") as HTMLInputElement;
+    const planBitisInput = document.getElementById("eklePlanBitis") as HTMLInputElement;
+
+
+    const planBaslangic = new Date(planBaslangicInput.value);
+    const planBitis = new Date(planBitisInput.value);
+
+    if (planBitis < planBaslangic) {
+        alert("Planlanan bitiþ tarihi baþlangýçtan önce olamaz!");
+        return;
+    }
+
+    const formData = new FormData();
+
+    formData.append("Ad", (document.getElementById("ekleAd") as HTMLInputElement).value);
+    formData.append("TurId", (document.getElementById("ekleTurId") as HTMLInputElement).value);
+    formData.append("PlanlananBaslangic", planBaslangicInput.value);
+    formData.append("PlanlananBitis", planBitisInput.value);
+    formData.append("GerceklesenBaslangic", (document.getElementById("ekleGercekBaslangic") as HTMLInputElement).value);
+    formData.append("GerceklesenBitis", (document.getElementById("ekleGercekBitis") as HTMLInputElement).value);
+    formData.append("Sure", (document.getElementById("ekleSure") as HTMLInputElement).value);
+
+    const fileInput = document.getElementById("ekleAnalizDokuman") as HTMLInputElement;
+    if (fileInput.files && fileInput.files.length > 0) {
+        formData.append("Dokuman", fileInput.files[0]);
+    }
+
+    const res = await fetch("/Is", {
+        method: "POST",
+        body: formData
+    });
+
+    if (res.ok) {
+        alert("Ýþ eklendi!");
+        location.reload();
+    } else {
+        const errorText = await res.text();
+        alert("Ekleme hatasý:\n" + errorText);
+        console.error(errorText);
+    }
+});*/

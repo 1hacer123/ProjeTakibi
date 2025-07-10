@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "target": "es2017",
+    "lib": [ "dom", "es2017" ],
+    "module": "es6",
+    "strict": true,
+    "outDir": "wwwroot/View/js", 
+    "rootDir": "wwwroot/View/ts",
+    "esModuleInterop": true
+  },
+  "include": [ "wwwroot/View/ts/**/*" ],
+  "exclude": [ "wwwroot/View/js" ]
+}

@@ -1,0 +1,66 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Çalışma</title>
+    <link rel="stylesheet" href="/View/css/style.css" />
+</head>
+<body>
+
+
+    <!-- Çalışmalar-->
+    <div class="container section" id="calismalar" style="display: block;">
+        <h2>Çalışmalar</h2>
+        <button id="calismaListeleBtn" class="btn">Çalışma Listele</button>
+        <div id="calismaAlani"></div>
+
+        <div id="calismaguncelleFormAlani" style="display:none; margin-top:20px">
+            <h3>Çalışmayı Güncelle</h3>
+            <input type="text" id="calismaguncelleId" placeholder="Calışma ID" /><br><br>
+            <input type="text" id="calismaguncelleAd" placeholder="Çalışma Ad" /><br><br>
+            <input type="date" id="calismaguncellePlanBaslangic" /><br><br>
+            <input type="date" id="calismaguncellePlanBitis" /><br><br>
+            <input type="date" id="calismaguncelleGercekBaslangic" /><br><br>
+            <input type="date" id="calismaguncelleGercekBitis" /><br><br>
+            <input type="number" id="calismaguncelleProjeId" placeholder="Proje ID"><br><br>
+            <input type="file" id="calismaguncelleDokuman" accept=".pdf,.docx,.doc,.txt" /><br><br>
+
+
+            <button id="calismakaydetBtn" type="button">Kaydet</button>
+        </div>
+
+        <h3 style="cursor: pointer;" onclick="toggleCalismaEkleForm()">➕ Yeni Çalışma Ekle</h3>
+
+        <div id="calismaekleFormAlani" style="display: none; margin-top: 10px;">
+            <input type="number" id="calismaekleCalismaId" placeholder="Çalışma ID"><br><br>
+            <input type="text" id="calismaekleCalismaAd" placeholder="Çalışma Ad"><br><br>
+            <input type="number" id="calismaekleProjeId" placeholder="Proje ID"><br><br>
+            <input type="date" id="calismaeklePlanBaslangic"><br><br>
+            <input type="date" id="calismaeklePlanBitis"><br><br>
+            <input type="date" id="calismaekleGercekBaslangic"><br><br>
+            <input type="date" id="calismaekleGercekBitis"><br><br>
+            <input type="file" id="calismaekleDokuman" accept=".pdf,.docx,.doc,.txt" /><br><br>
+                
+
+            <button id="calismaekleBtn">Ekle</button>
+        </div>
+
+        <div id="calismaAlani"></div>
+    </div>
+    <script>
+        function toggleCalismaEkleForm() {
+            const form = document.getElementById("calismaekleFormAlani");
+            form.style.display = (form.style.display === "none") ? "block" : "none";
+        }
+
+    </script>
+
+    <script type="module">
+        import { initCalisma } from "/View/js/calisma.js";
+        initCalisma();
+    </script>
+
+
+
+</body>
+</html>

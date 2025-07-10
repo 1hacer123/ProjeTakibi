@@ -1,0 +1,114 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8" />
+    <title>İş</title>
+    <link rel="stylesheet" href="/View/css/style.css" />
+    <script>
+        window.toggleIsEkleForm = function () {
+            const form = document.getElementById("isEkleForm");
+            form.style.display = (form.style.display === "none") ? "block" : "none";
+        };
+    </script>
+</head>
+<body>
+   
+
+
+    <div class="container section" id="isler" style="display: block;">
+        <h2>İşler</h2>
+
+        <button id="isListeleBtn" class="btn">İş Listele</button>
+        <div id="isAlani"></div>
+        <div id="isguncelleFormAlani" style="display:none; margin-top:20px;">
+
+            <h3>İş Güncelle</h3>
+            <input type="hidden" id="isguncelleId" />
+            <input type="text" id="isguncelleAd" placeholder="Ad" /><br><br>
+
+            <label for="isguncelleTurId">Tür:</label>
+            <select id="isguncelleTurId">
+                <option value="0">Analiz</option>
+                <option value="1">Test</option>
+                <option value="2">Yazilim</option>
+                <option value="3">Destek</option>
+            </select><br><br>
+
+            <input type="date" id="isguncellePlanBaslangic" /><br><br>
+            <input type="date" id="isguncellePlanBitis" /><br><br>
+            <input type="date" id="isguncelleGercekBaslangic" /><br><br>
+            <input type="date" id="isguncelleGercekBitis" /><br><br>
+            <input type="file" id="isguncelleAnalizDokuman" accept=".pdf,.docx,.doc,.txt" /><br><br>
+            <span id="mevcutDokumanBilgi" style="font-size:13px;color:gray;"></span><br><br>
+            <input type="number" id="isguncelleSure" placeholder="Süre" /><br><br>
+            <input type="number" id="isguncelleCalismaId" placeholder="Çalışma Id" /><br><br>
+            <button id="isGuncelleBtn">Kaydet</button>
+        </div>
+
+        <h3 style="cursor: pointer;" onclick="toggleIsEkleForm()">➕ Yeni İş Ekle</h3>
+
+        <div id="isEkleForm" style="display: none; margin-top: 10px;">
+            <input type="text" id="ekleAd" placeholder="Ad"><br><br>
+            <label for="ekleTurId">Tür:</label>
+            <select id="ekleTurId">
+                <option value="Analiz">Analiz</option>
+                <option value="Test">Test</option>
+                <option value="Yazilim">Yazılım</option>
+                <option value="Destek">Destek</option>
+            </select>
+
+            <input type="file" id="ekleAnalizDokuman" accept=".pdf,.docx,.doc,.txt" /><br><br>
+            <label for="eklePlanBaslangic">Planlanan Başlangıç:</label><br>
+            <input type="date" id="eklePlanBaslangic"><br><br>
+
+            <label for="eklePlanBitis">Planlanan Bitiş:</label><br>
+            <input type="date" id="eklePlanBitis"><br><br>
+
+            <label for="ekleGercekBaslangic">Gerçekleşen Başlangıç:</label><br>
+            <input type="date" id="ekleGercekBaslangic"><br><br>
+
+            <label for="ekleGercekBitis">Gerçekleşen Bitiş:</label><br>
+            <input type="date" id="ekleGercekBitis"><br><br>
+            <input type="number" id="eklecalismaId" placeholder="ÇalışmaId" /><br><br>
+
+            <input type="number" id="ekleSure" placeholder="Süre" /><br><br>
+            <button id="isEkleBtn">Ekle</button>
+        </div>
+
+    </div>
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+
+            const tabs = document.querySelectorAll(".tab");
+            const sections = document.querySelectorAll(".section");
+
+            tabs.forEach(tab => {
+                tab.addEventListener("click", () => {
+
+                    sections.forEach(section => {
+                        section.style.display = "none";
+                    });
+
+
+                    const targetId = tab.getAttribute("data-target");
+                    document.getElementById(targetId).style.display = "block";
+                });
+            });
+        });
+
+    </script>
+   
+    <script type="module">
+        import { initIs } from "/View/js/is.js";
+        initIs();
+    </script>
+
+
+
+
+
+
+</body>
+</html>

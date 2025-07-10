@@ -1,0 +1,6 @@
+@ProjeTakipAPI_HostAddress = http://localhost:5048
+
+GET {{ProjeTakipAPI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

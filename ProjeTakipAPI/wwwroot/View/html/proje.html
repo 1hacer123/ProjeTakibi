@@ -1,0 +1,78 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Proje</title>
+    <link rel="stylesheet" href="/View/css/style.css" />
+</head>
+<body>
+
+    <!--proje-->
+    <div class="container section" id="projeler" style="display: block;">
+        <h2>Projeler</h2>
+        <button id="listeleBtn" class="btn">Proje Listele</button>
+        <div id="projeAlani"></div>
+        <div id="guncelleFormAlani" style="display:none; margin-top:20px;">
+            <h3>Projeyi Güncelle</h3>
+            <input type="hidden" id="guncelleId" />
+            <input type="number" id="guncelleKisiId" placeholder="Kişi ID"><br><br>
+            <input type="text" id="guncelleOncelik" placeholder="İş Önceliği" /><br><br>
+            <input type="date" id="guncellePlanBaslangic" /><br><br>
+            <input type="date" id="guncellePlanBitis" /><br><br>
+            <input type="date" id="guncelleGercekBaslangic" /><br><br>
+            <input type="date" id="guncelleGercekBitis" /><br><br>
+            <input type="file" id="guncelleDokuman" accept=".pdf,.docx,.doc,.txt" /><br><br>
+            <button id="kaydetBtn" type="button">Kaydet</button>
+        </div>
+
+        <h3 style="cursor: pointer;" onclick="toggleEkleForm()">➕ Yeni Proje Ekle</h3>
+
+        <div id="ekleFormAlani" style="display: none; margin-top: 10px;">
+
+            <input type="text" id="ekleOncelik" placeholder="İş Önceliği"><br><br>
+            <input type="number" id="ekleKisiId" placeholder="Kişi ID"><br><br>
+            <input type="date" id="eklePlanBaslangic"><br><br>
+            <input type="date" id="eklePlanBitis"><br><br>
+            <input type="date" id="ekleGercekBaslangic"><br><br>
+            <input type="date" id="ekleGercekBitis"><br><br>
+            <input type="file" id="ekleDokuman" accept=".pdf,.docx,.doc,.txt" /><br><br>
+
+            <button id="ekleBtn">Ekle</button>
+        </div>
+    </div>
+    <script>
+        function toggleEkleForm() {
+            const form = document.getElementById("ekleFormAlani");
+            form.style.display = (form.style.display === "none") ? "block" : "none";
+        }
+
+        function toggleDetay(id) {
+            const detayRow = document.getElementById(id);
+            if (detayRow) {
+                detayRow.style.display = detayRow.style.display === "none" ? "table-row" : "none";
+            }
+        }
+        document.addEventListener("DOMContentLoaded", function () {
+
+
+            const tabs = document.querySelectorAll(".tab");
+            const sections = document.querySelectorAll(".section");
+
+            tabs.forEach(tab => {
+                tab.addEventListener("click", () => {
+
+                    sections.forEach(section => {
+                        section.style.display = "none";
+                    });
+
+
+                    const targetId = tab.getAttribute("data-target");
+                    document.getElementById(targetId).style.display = "block";
+                });
+            });
+        });
+
+    </script>
+
+</body>
+</html>

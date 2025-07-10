@@ -1,0 +1,28 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Giriş Yap</title>
+    <link rel="stylesheet" href="/view/css/styleLogin.css">
+</head>
+<body>
+    <div class="login-page">
+        <div class="login-box">
+            <img src="/view/image/login.png" alt="Login" class="login-image">
+
+            <h2>Giriş Yap</h2>
+
+            <label for="tcNo">TC Kimlik No</label>
+            <input type="text" id="tcNo" placeholder="TC Kimlik No" maxlength="11">
+
+            <label for="sifre">Şifre</label>
+            <input type="password" id="sifre" placeholder="Şifre">
+
+            <button onclick="girisYap()">Giriş</button>
+            <p id="mesaj"></p>
+        </div>
+    </div>
+
+    <script src="/view/js/giris.js"></script>
+</body>
+</html>
