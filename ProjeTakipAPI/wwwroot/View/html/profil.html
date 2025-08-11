@@ -1,0 +1,520 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profil Sayfası</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            /* Padding'i kaldırıyoruz çünkü navbar alanı artık ayrı bir konteyner */
+        }
+
+        /* Navbar alanı için stil - Ana sayfadaki gibi */
+        #navbarAlani {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            /* Navbar stilleri buraya navbar.html yüklendiğinde uygulanacak */
+        }
+
+        /* İçerik alanı için stil - navbar altında kalacak şekilde */
+        .profil-content {
+            margin-top: 80px; /* Navbar yüksekliği kadar üstten boşluk */
+            padding: 40px 20px 20px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: calc(100vh - 80px); /* Navbar yüksekliği çıkarılmış tam yükseklik */
+        }
+
+        .profil-container {
+            max-width: 450px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 40px 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transform: translateY(0);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            z-index: 10;
+        }
+
+            .profil-container::before {
+                content: '';
+                position: absolute;
+                top: -50%;
+                left: -50%;
+                width: 200%;
+                height: 200%;
+                background: conic-gradient(from 0deg, transparent, rgba(102, 126, 234, 0.1), transparent);
+                animation: rotate 10s linear infinite;
+                z-index: -1;
+            }
+
+        @keyframes rotate {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .profil-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(255, 255, 255, 0.2);
+        }
+
+        .profil-header {
+            text-align: center;
+            margin-bottom: 35px;
+            position: relative;
+        }
+
+        .profil-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+            .profil-avatar::before {
+                content: '';
+                position: absolute;
+                inset: 2px;
+                border-radius: 50%;
+                background: rgba(255, 255, 255, 0.1);
+                backdrop-filter: blur(10px);
+            }
+
+            .profil-avatar svg {
+                width: 50px;
+                height: 50px;
+                fill: white;
+                z-index: 1;
+            }
+
+        .profil-container h2 {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .profil-subtitle {
+            color: #6b7280;
+            font-size: 14px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .profil-detay {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .profil-field {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .profil-field::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: -100%;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+                transition: left 0.5s ease;
+            }
+
+            .profil-field:hover::before {
+                left: 100%;
+            }
+
+            .profil-field:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+                border-color: rgba(102, 126, 234, 0.3);
+            }
+
+        .field-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .field-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1f2937;
+            min-height: 24px;
+            display: flex;
+            align-items: center;
+            position: relative;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #e5e7eb;
+            border-top: 2px solid #667eea;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .error-message {
+            background: rgba(248, 113, 113, 0.1);
+            border: 1px solid rgba(248, 113, 113, 0.3);
+            color: #dc2626;
+            padding: 16px;
+            border-radius: 12px;
+            margin-top: 20px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .success-animation {
+            animation: successPulse 0.6s ease-out;
+        }
+
+        @keyframes successPulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.02);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .profil-content {
+                margin-top: 70px;
+                padding: 30px 20px 20px 20px;
+                min-height: calc(100vh - 70px);
+            }
+
+            .profil-container {
+                max-width: 400px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .profil-content {
+                margin-top: 60px;
+                padding: 20px 15px 20px 15px;
+                min-height: calc(100vh - 60px);
+            }
+
+            .profil-container {
+                padding: 30px 20px;
+                border-radius: 20px;
+            }
+
+            .profil-avatar {
+                width: 80px;
+                height: 80px;
+            }
+
+            .profil-container h2 {
+                font-size: 24px;
+            }
+        }
+
+        /* Dark mode için medya sorgusu */
+        @media (prefers-color-scheme: dark) {
+            body {
+                background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            }
+
+            .profil-container {
+                background: rgba(30, 41, 59, 0.95);
+                border-color: rgba(255, 255, 255, 0.1);
+            }
+
+            .profil-field {
+                background: rgba(51, 65, 85, 0.7);
+                border-color: rgba(255, 255, 255, 0.1);
+            }
+
+            .field-value {
+                color: #e2e8f0;
+            }
+
+            .field-label {
+                color: #94a3b8;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar alanı - Ana sayfadaki gibi -->
+    <div id="navbarAlani"></div>
+
+    <!-- İçerik alanı - navbar altında kalacak -->
+    <div class="profil-content">
+        <div class="profil-container" id="profilContainer">
+            <div class="profil-header">
+                <div class="profil-avatar">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+                    </svg>
+                </div>
+                <h2>Kullanıcı Profili</h2>
+                <div class="profil-subtitle">Kişisel Bilgiler</div>
+            </div>
+
+            <div class="profil-detay">
+                <div class="profil-field">
+                    <div class="field-label">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4z" />
+                            <path d="M12 14c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+                        </svg>
+                        Ad Soyad
+                    </div>
+                    <div class="field-value" id="adSoyad">
+                        <div class="loading"></div>
+                    </div>
+                </div>
+
+                <div class="profil-field">
+                    <div class="field-label">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z" />
+                        </svg>
+                        TC Kimlik No
+                    </div>
+                    <div class="field-value" id="tcNo">
+                        <div class="loading"></div>
+                    </div>
+                </div>
+
+                <div class="profil-field">
+                    <div class="field-label">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12,2A2,2 0 0,1 14,4C14,4.74 13.6,5.39 13,5.73V7H14A7,7 0 0,1 21,14H22A1,1 0 0,1 23,15V18A1,1 0 0,1 22,19H21V20A2,2 0 0,1 19,22H5A2,2 0 0,1 3,20V19H2A1,1 0 0,1 1,18V15A1,1 0 0,1 2,14H3A7,7 0 0,1 10,7H11V5.73C10.4,5.39 10,4.74 10,4A2,2 0 0,1 12,2Z" />
+                        </svg>
+                        Rol
+                    </div>
+                    <div class="field-value" id="rolAdi">
+                        <div class="loading"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="error-message" id="errorMessage"></div>
+        </div>
+    </div>
+
+    <script>
+        // Interfaces
+        interface Kullanici {
+            kullaniciId: number;
+            tcNo: string;
+            adSoyad: string;
+            rolId: number;
+            rolAdi: string;
+        }
+
+        interface CurrentUserResponse {
+            kullaniciId: string;
+            rolId: string;
+            kullaniciAdi: string;
+            email: string;
+            isAuthenticated: boolean;
+        }
+
+        // Utility functions
+        function showError(message: string): void {
+            const errorElement = document.getElementById("errorMessage") as HTMLElement;
+            if (errorElement) {
+                errorElement.textContent = message;
+                errorElement.style.display = 'block';
+
+                // Auto hide after 5 seconds
+                setTimeout(() => {
+                    errorElement.style.display = 'none';
+                }, 5000);
+            }
+        }
+
+        function updateField(elementId: string, value: string): void {
+            const element = document.getElementById(elementId) as HTMLElement;
+            if (element) {
+                // Remove loading animation
+                const loader = element.querySelector('.loading');
+                if (loader) {
+                    loader.remove();
+                }
+
+                // Update with value and add success animation
+                element.textContent = value || 'Bilgi bulunamadı';
+                element.classList.add('success-animation');
+
+                // Remove animation class after animation completes
+                setTimeout(() => {
+                    element.classList.remove('success-animation');
+                }, 600);
+            }
+        }
+
+        function showLoadingState(): void {
+            const container = document.getElementById('profilContainer') as HTMLElement;
+            if (container) {
+                container.style.opacity = '0.8';
+                container.style.pointerEvents = 'none';
+            }
+        }
+
+        function hideLoadingState(): void {
+            const container = document.getElementById('profilContainer') as HTMLElement;
+            if (container) {
+                container.style.opacity = '1';
+                container.style.pointerEvents = 'auto';
+            }
+        }
+
+        // Main initialization function
+        export function initProfil(): void {
+            console.log("🚀 initProfil başlatıldı");
+
+            showLoadingState();
+
+            // Fetch current user information
+            fetch('/Kullanici/Current')
+                .then(response => {
+                    console.log("📡 Current user response status:", response.status);
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                    }
+                    return response.json();
+                })
+                .then((currentUser: CurrentUserResponse) => {
+                    console.log("👤 Mevcut kullanıcı:", currentUser);
+
+                    // Check user authentication
+                    if (!currentUser.isAuthenticated || !currentUser.kullaniciId) {
+                        throw new Error("Kullanıcı oturumu bulunamadı. Giriş yapmanız gerekiyor.");
+                    }
+
+                    // Fetch user details
+                    const kullaniciId = currentUser.kullaniciId;
+                    return fetch(`/Kullanici/${kullaniciId}`);
+                })
+                .then(response => {
+                    if (!response) return;
+
+                    console.log("📋 User details response status:", response.status);
+
+                    if (!response.ok) {
+                        throw new Error(`Kullanıcı bilgileri alınamadı: HTTP ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then((data: Kullanici) => {
+                    if (!data) return;
+
+                    console.log("✅ Kullanıcı verisi başarıyla alındı:", data);
+
+                    // Update DOM elements with smooth animations
+                    setTimeout(() => updateField("adSoyad", data.adSoyad), 100);
+                    setTimeout(() => updateField("tcNo", data.tcNo), 200);
+                    setTimeout(() => updateField("rolAdi", data.rolAdi), 300);
+
+                    hideLoadingState();
+                })
+                .catch(error => {
+                    console.error("❌ Detaylı hata:", error);
+                    hideLoadingState();
+
+                    // Handle authentication errors differently
+                    if (error.message.includes("oturumu bulunamadı")) {
+                        showError("Oturumunuzun süresi dolmuş. Yeniden giriş yapılıyor...");
+
+                        setTimeout(() => {
+                            window.location.href = '/login';
+                        }, 2000);
+                    } else {
+                        showError(`Profil bilgileri yüklenirken hata oluştu: ${error.message}`);
+                    }
+
+                    // Show error state in fields
+                    updateField("adSoyad", "Yükleme hatası");
+                    updateField("tcNo", "Yükleme hatası");
+                    updateField("rolAdi", "Yükleme hatası");
+                });
+        }
+
+        // Make function available globally and auto-initialize
+        (window as any).initProfil = initProfil;
+
+        // Auto initialize when DOM is ready
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initProfil);
+        } else {
+            initProfil();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+günaydın şimdi şöyle bir şey yapalım ben projemde yetkilendirme yapmak istiyorum başlıca yapmak istediklerim:
+projeler kısmında projeyi sadece yöneticler ve asmin ekleyebilsin ve güncellesin örneğin
+gösterdiğim yerlere sadece enumdan alınna değerlerdeki admin ve yönetici giriş yapabilsin
+yazılımcı ve analist girdiğinde yetkilendirmeniz yok tarzı(daha profesyonel de olabilir) bir uyarı gelsin bencce ts kısmında bir şeylerdeğişcek onu ayarlayabilriz
+ çözüm için verilen öneriler
+ 
+
+ 3. Arayüzde (JS/TS) Yetkisiz Butonları Gizle + Uyarı Ver
+ts
+
+export function initProje() {
+    const rolId = parseInt(localStorage.getItem("RolId") || "-1", 10);
+
+    const ekleBtn = document.getElementById("ekleBtn");
+    const kaydetBtn = document.getElementById("kaydetBtn");
+
+    // Admin (1) ve Yonetici (2) dışındakiler için gizle
+    if (rolId !== 1 && rolId !== 2) {
+        if (ekleBtn) ekleBtn.style.display = "none";
+        if (kaydetBtn) kaydetBtn.style.display = "none";
+
+        // Uyarı mesajı göster
+        const yetkiMesaji = document.createElement("div");
+        yetkiMesaji.innerText = "❌ Bu işlemi yapma yetkiniz yok.";
+        yetkiMesaji.style.color = "red";
+        yetkiMesaji.style.marginTop = "1rem";
+        document.getElementById("projeAlani")?.appendChild(yetkiMesaji);
+    }
+
+    // Geri kalan işlemler...
+    kisileriGetir();
+    projeleriGetir();
+}(eklendi)
+
+
+4. Tabloda Güncelle/Sil Butonlarını Yetkiliye Göster
+ts
+
+let butonlar = "";
+if (rolId === 1 || rolId === 2) {
+    butonlar = `
+        <button onclick="projeGuncelle(${p.ProjeId})">Güncelle</button>
+        <button onclick="projeSil(${p.ProjeId})">Sil</button>
+    `;
+} else {
+    butonlar = `<span style="color: gray;">Yetkiniz yok</span>`;
+}
+
+ 5. Sunucu (C#) tarafında güvenlik kontrolü
+Eklemeyi/güncellemeyi sadece admin ve yönetici yapsın diyorsak:
+
+csharp
+controller
+[HttpPost]
+public IActionResult Ekle(IFormCollection form)
+{
+    var rolId = Convert.ToInt32(HttpContext.Session.GetString("RolId")); // veya token'dan
+
+    if (rolId != (int)Rol.Admin && rolId != (int)Rol.Yonetici)
+        return Forbid("Bu işlemi yapma yetkiniz yok.");(rol için geçerli bağlam yok dedi)
+
+    // işlemler...
+}
+❗ Unutma: Arayüzde gizlesen bile, sunucu tarafında da bu kontrolü mutlaka yapmalısın.
+
+6. Uyarıları Profesyonel Yapmak
+Dilersen uyarıyı daha modern şekilde modal (Bootstrap, SweetAlert2) ile gösterebilirsin:
+
+js
+Kopyala
+Düzenle
+Swal.fire({
+    icon: 'error',
+    title: 'Yetkisiz İşlem',
+    text: 'Bu işlemi gerçekleştirme yetkiniz yok!',
+});
+(proje için oldu )
+
+
+şimdi herşey iyi güzek hoşta şöyle bir sıkıntı var 
+görseldeki gibi gözülü
+
+

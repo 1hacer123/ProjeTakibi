@@ -24,6 +24,8 @@ namespace Command
         public DateTime? PlanlananBitis { get; set; }
         public DateTime? GerceklesenBaslangic { get; set; }
         public DateTime? GerceklesenBitis { get; set; }
+ 
+
     }
     public class IsDto
     {
@@ -38,18 +40,21 @@ namespace Command
         public int Sure { get; set; }
         public long CalismaId { get; set; }//eklendii
 
+        public long KisiId { get; set; }
 
     }
     public class ProjeDto
     {
         public long ProjeId { get; set; }
         public String IsOnceligi { get; set; }
-        public long KisiId { get; set; }
+        public long ProjeYoneticisiId { get; set; }//->bunun değişmesi gereki kiisId yerine projeyonetici gelcek ya =değişti
         public DateTime PlanlananBaslangic { get; set; }
         public DateTime PlanlananBitis { get; set; }
-        public DateTime GerceklesenBaslangic { get; set; }
-        public DateTime GerceklesenBitis { get; set; }
+        public DateTime? GerceklesenBaslangic { get; set; }//null olabilir yaptık
+        public DateTime? GerceklesenBitis { get; set; }
         public String Dokuman { get; set; }
+        public int rolId { get; set; }
+
     }
     //yeni eklendi
     public class KullaniciDto
@@ -59,6 +64,11 @@ namespace Command
         public string Sifre { get; set; }
         public string AdSoyad { get; set; }
         public rol RolId { get; set; }//eklendi
+        public string RolAdi
+        {
+            get => RolId.ToString(); // enumdan isme çevir
+            set { }//veritanında joinsiz
+        }
 
     }
 
@@ -73,6 +83,25 @@ namespace Command
         public bool BasariliMi { get; set; }
         public string Mesaj { get; set; }
         public string? AdSoyad { get; set; }
+        public int RolId { get; set; }
+        public int KullaniciId { get; set; }
+
+    
+    }
+    public class KullaniciSessionDto
+    {
+        public int KullaniciId { get; set; }
+        public int RolId { get; set; }
+        public string AdSoyad { get; set; }
+        public bool IsAuthenticated { get; set; }
+    }
+    //2fa için oluşturuldu
+    
+    public class KodDogrulamaDto
+    {
+        public string TcNo { get; set; } = string.Empty;
+        public string Kod { get; set; } = string.Empty;
+        public string Sifre { get; set; } = string.Empty;
     }
 
 }

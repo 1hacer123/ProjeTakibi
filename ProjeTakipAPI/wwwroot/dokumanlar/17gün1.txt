@@ -1,0 +1,99 @@
+17.gün ÇIKIŞ YAP KISMI 
+şimdi profilin ordaki çıkış yapa tıkladığında giris.html sayfasına yönlendirmeli yani aslında klasik bir çıkış yap şeyiini gerçekleştirmek istiyorum
+        <div class="profile-menu">
+            <button>👤 Profil</button>
+            <div class="profile-dropdown">
+                <a href="#">Profilim</a>
+                <a href="#">Ayarlar</a>
+                <a href="#" id="cikisBtn">Çıkış Yap</a>
+            </div>
+        </div>
+    </div>
+    <!--şimdii bu çıkış yaptan direkt girişe yönlendiryor-->
+    <script>
+        document.getElementById('cikisBtn').addEventListener('click', function (e) {
+            e.preventDefault();
+            window.location.href = "/view/html/giris.html";
+        });
+    </script> böyle bir şey eklemiştim navbar.html e amaa çlaışmıyor çıkış yapaa tıkladığımda olmuyor yani işte navbar kısmı dışında acaba nerelere ekleyebilirim 
+	
+2. navbar.ts içeriği
+ts
+document.addEventListener('click', function (e) {
+    const target = e.target as HTMLElement;
+
+    if (target && target.id === 'cikisBtn') {
+        e.preventDefault();
+
+        // Oturumu sonlandırma işlemi burada yapılabilir (istersen)
+        // localStorage.clear(); ← bu satır yok, çünkü silmek istemiyorsun
+
+        // Giriş sayfasına yönlendir
+        window.location.href = "/view/html/giris.html";
+    }
+});
+(yapıldı)
+
+
+
+ 3. TypeScript’i JavaScript’e derle
+terminal üzerinden
+tsc /view/js/navbar.ts --outDir /view/dist
+
+tsc /view/ts/navbar.ts --outDir/view/js
+(otomatik zaten yapılıyor)
+
+ 4. Ana sayfanda navbar.html'i ve JS'i yükle
+Diyelim ki index.html gibi bir sayfan var ve oraya navbar'ı yüklüyorsun.
+
+HTML içine:
+html
+Kopyala
+Düzenle
+<div id="navbarContainer"></div>
+TypeScript veya JS içine:
+ts
+Kopyala
+Düzenle
+fetch('/view/html/navbar.html')
+  .then(res => res.text())
+  .then(html => {
+    const container = document.getElementById('navbarContainer');
+    if (container) {
+      container.innerHTML = html;
+
+      // Script elle yükleniyor:
+      const script = document.createElement('script');
+      script.src = '/view/dist/navbar.js';
+      document.body.appendChild(script);
+    }
+  });
+ 5. navbar.html içinde sadece HTML olsun
+html
+Kopyala
+Düzenle
+<div class="profile-menu">
+    <button>👤 Profil</button>
+    <div class="profile-dropdown">
+        <a href="#">Profilim</a>
+        <a href="#">Ayarlar</a>
+        <a href="#" id="cikisBtn">Çıkış Yap</a>
+    </div>
+</div>
+🔁 Her şey çalışınca:
+Sayfa açıldığında navbar HTML yüklenir.
+
+navbar.js yüklendiği için cikisBtn olayı dinlenir.
+
+"Çıkış Yap" tıklanınca giris.html sayfasına yönlendirilir.
+
+
+
+
+
+
+
+
+
+
+

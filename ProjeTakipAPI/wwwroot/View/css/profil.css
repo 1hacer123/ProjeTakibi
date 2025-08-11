@@ -1,0 +1,21 @@
+﻿.profil-container {
+    max-width: 600px;
+    margin: 30px auto;
+    padding: 20px;
+    border-radius: 12px;
+    background-color: #f8f8f8;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+    .profil-container h2 {
+        text-align: center;
+        color: #333;
+        margin-bottom: 20px;
+    }
+
+.profil-detay p {
+    font-size: 16px;
+    padding: 8px;
+    border-bottom: 1px solid #ddd;
+    color: #444;
+}

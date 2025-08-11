@@ -5,6 +5,7 @@ async function girisYap() {
     const mesajEl = document.getElementById("mesaj");
     const tcNo = tcNoInput.value.trim();
     const sifre = sifreInput.value.trim();
+    // Do�rulamalar
     if (tcNo.length !== 11) {
         mesajEl.style.color = "red";
         mesajEl.textContent = "L�tfen ge�erli 11 haneli TC Kimlik No giriniz.";
@@ -18,14 +19,16 @@ async function girisYap() {
     try {
         const response = await fetch("/Kullanici/Giris", {
             method: "POST",
+            credentials: "include",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ tcNo, sifre }),
         });
         const result = await response.json();
+        console.log("Giri� sonucu:", result);
         if (response.ok && result.basariliMi) {
             mesajEl.style.color = "green";
-            mesajEl.textContent = `Ho� geldin, ${result.adSoyad}`;
-            //if else eklenmeli id=0 yt id=1,2,3 ayt id=5 admin
+            mesajEl.textContent = result.mesaj || "Giri� ba�ar�l�";
+            // Kullan�c�y� direkt ana sayfaya y�nlendir
             setTimeout(() => {
                 window.location.href = "/view/html/index.html";
             }, 1000);
@@ -38,6 +41,6 @@ async function girisYap() {
     catch (error) {
         mesajEl.style.color = "red";
         mesajEl.textContent = "Sunucuya ba�lan�rken hata olu�tu.";
-        console.error(error);
+        console.error("Fetch hatas�:", error);
     }
 }

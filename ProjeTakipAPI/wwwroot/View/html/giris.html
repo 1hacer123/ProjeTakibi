@@ -2,27 +2,460 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Giriş Yap</title>
-    <link rel="stylesheet" href="/view/css/styleLogin.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated background particles */
+        .bg-animation {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+            .particle:nth-child(1) {
+                width: 80px;
+                height: 80px;
+                left: 10%;
+                animation-delay: 0s;
+            }
+
+            .particle:nth-child(2) {
+                width: 60px;
+                height: 60px;
+                left: 20%;
+                animation-delay: 1s;
+            }
+
+            .particle:nth-child(3) {
+                width: 40px;
+                height: 40px;
+                left: 70%;
+                animation-delay: 2s;
+            }
+
+            .particle:nth-child(4) {
+                width: 100px;
+                height: 100px;
+                left: 80%;
+                animation-delay: 3s;
+            }
+
+            .particle:nth-child(5) {
+                width: 50px;
+                height: 50px;
+                left: 60%;
+                animation-delay: 4s;
+            }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+            }
+
+            33% {
+                transform: translateY(-30px) rotate(120deg);
+            }
+
+            66% {
+                transform: translateY(-60px) rotate(240deg);
+            }
+        }
+
+        .login-container {
+            position: relative;
+            z-index: 1;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 24px;
+            padding: 50px 40px;
+            width: 420px;
+            max-width: 90vw;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+            animation: slideUp 0.8s ease-out;
+            position: relative;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .login-image {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            color: white;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .login-header h2 {
+            color: #2d3748;
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .login-header p {
+            color: #718096;
+            font-size: 16px;
+            font-weight: 400;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+            .form-group label {
+                display: block;
+                margin-bottom: 8px;
+                color: #4a5568;
+                font-weight: 600;
+                font-size: 14px;
+            }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 16px 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 16px;
+            color: #2d3748;
+            background: #ffffff;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+            .form-group input:focus {
+                border-color: #667eea;
+                box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+                transform: translateY(-2px);
+            }
+
+            .form-group input:hover {
+                border-color: #cbd5e0;
+            }
+
+        .login-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+            .login-btn:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 12px 35px rgba(102, 126, 234, 0.5);
+            }
+
+            .login-btn:active {
+                transform: translateY(-1px);
+            }
+
+            .login-btn::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: -100%;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+                transition: left 0.5s;
+            }
+
+            .login-btn:hover::before {
+                left: 100%;
+            }
+
+        #mesaj {
+            margin-top: 20px;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            text-align: center;
+            min-height: 20px;
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+
+            #mesaj.show {
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+            #mesaj.success {
+                background: linear-gradient(135deg, #48bb78, #38a169);
+                color: white;
+                border: 1px solid rgba(72, 187, 120, 0.3);
+            }
+
+            #mesaj.error {
+                background: linear-gradient(135deg, #f56565, #e53e3e);
+                color: white;
+                border: 1px solid rgba(245, 101, 101, 0.3);
+            }
+
+        /* Loading animation */
+        .loading {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .login-btn.loading .loading {
+            display: inline-block;
+        }
+
+        /* Responsive design */
+        @media (max-width: 480px) {
+            .login-container {
+                padding: 30px 25px;
+                margin: 20px;
+            }
+
+            .login-header h2 {
+                font-size: 28px;
+            }
+
+            .login-image {
+                width: 80px;
+                height: 80px;
+                font-size: 40px;
+            }
+        }
+
+        /* Input icons */
+        .input-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #a0aec0;
+            font-size: 18px;
+            transition: color 0.3s ease;
+        }
+
+        .form-group input:focus + .input-icon {
+            color: #667eea;
+        }
+    </style>
 </head>
 <body>
-    <div class="login-page">
-        <div class="login-box">
-            <img src="/view/image/login.png" alt="Login" class="login-image">
-
-            <h2>Giriş Yap</h2>
-
-            <label for="tcNo">TC Kimlik No</label>
-            <input type="text" id="tcNo" placeholder="TC Kimlik No" maxlength="11">
-
-            <label for="sifre">Şifre</label>
-            <input type="password" id="sifre" placeholder="Şifre">
-
-            <button onclick="girisYap()">Giriş</button>
-            <p id="mesaj"></p>
-        </div>
+    <div class="bg-animation">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
     </div>
 
-    <script src="/view/js/giris.js"></script>
+    <div class="login-container">
+        <div class="login-header">
+            <div class="login-image">🔐</div>
+            <h2>Hoş Geldiniz</h2>
+            <p>Hesabınıza giriş yapın</p>
+        </div>
+
+        <form onsubmit="event.preventDefault(); girisYap();">
+            <div class="form-group">
+                <label for="tcNo">TC Kimlik Numarası</label>
+                <div class="input-wrapper">
+                    <input type="text" id="tcNo" maxlength="11" placeholder="11 haneli TC numaranızı girin">
+                    <span class="input-icon">👤</span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="sifre">Şifre</label>
+                <div class="input-wrapper">
+                    <input type="password" id="sifre" placeholder="Şifrenizi girin">
+                    <span class="input-icon">🔒</span>
+                </div>
+            </div>
+
+            <button type="submit" class="login-btn">
+                <span class="loading"></span>
+                <span class="btn-text">Giriş Yap</span>
+            </button>
+
+            <div id="mesaj"></div>
+        </form>
+    </div>
+
+    <script>
+        async function girisYap() {
+            const tcNoInput = document.getElementById("tcNo");
+            const sifreInput = document.getElementById("sifre");
+            const mesajEl = document.getElementById("mesaj");
+            const loginBtn = document.querySelector(".login-btn");
+            const btnText = document.querySelector(".btn-text");
+
+            const tcNo = tcNoInput.value.trim();
+            const sifre = sifreInput.value.trim();
+
+            // Reset message
+            mesajEl.classList.remove("show", "success", "error");
+
+            if (tcNo.length !== 11) {
+                showMessage("Lütfen geçerli 11 haneli TC Kimlik No giriniz.", "error");
+                return;
+            }
+            if (sifre.length === 0) {
+                showMessage("Şifre boş olamaz.", "error");
+                return;
+            }
+
+            // Show loading state
+            loginBtn.classList.add("loading");
+            btnText.textContent = "Giriş yapılıyor...";
+            loginBtn.disabled = true;
+
+            try {
+                const response = await fetch("/Kullanici/Giris", {
+                    method: "POST",
+                    credentials: "include",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ tcNo, sifre }),
+                });
+                const result = await response.json();
+                console.log("Giriş sonucu:", result);
+
+                if (response.ok && result.basariliMi) {
+                    showMessage(`Hoş geldin, ${result.adSoyad}! Yönlendiriliyorsunuz...`, "success");
+
+                    setTimeout(() => {
+                        window.location.href = "/view/html/index.html";
+                      //  window.location.href = "/view/html/index.html";//burası değişcek 2fa ya yönlendireceğiz
+                    }, 1500);
+                } else {
+                    showMessage(result.mesaj || "Giriş başarısız.", "error");
+                }
+            } catch (error) {
+                showMessage("Sunucuya bağlanırken hata oluştu.", "error");
+                console.error(error);
+            } finally {
+                // Reset loading state
+                loginBtn.classList.remove("loading");
+                btnText.textContent = "Giriş Yap";
+                loginBtn.disabled = false;
+            }
+        }
+
+        function showMessage(text, type) {
+            const mesajEl = document.getElementById("mesaj");
+            mesajEl.textContent = text;
+            mesajEl.className = `show ${type}`;
+        }
+
+        // Add input animations
+        document.addEventListener("DOMContentLoaded", function () {
+            const inputs = document.querySelectorAll("input");
+            inputs.forEach(input => {
+                input.addEventListener("focus", function () {
+                    this.parentElement.style.transform = "scale(1.02)";
+                });
+
+                input.addEventListener("blur", function () {
+                    this.parentElement.style.transform = "scale(1)";
+                });
+            });
+        });
+
+        // TC No input validation
+        document.getElementById("tcNo").addEventListener("input", function (e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length > 11) {
+                value = value.substring(0, 11);
+            }
+            e.target.value = value;
+        });
+    </script>
+    </
 </body>
 </html>

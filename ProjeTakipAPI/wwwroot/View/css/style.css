@@ -1,7 +1,531 @@
-﻿
-body {/**
-          değişen kısım 
-      */
+﻿/* Genel Sayfa Stilleri */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f4f7fc;
+    color: #333;
+    margin: 0;
+    padding: 0;
+    line-height: 1.6;
+}
+
+.container {
+    width: 90%;
+    max-width: 1500px;
+    margin: 40px auto;
+    padding: 20px;
+    background-color: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+.icerik-blok {
+    margin-top: 20px;
+}
+
+/* Navbar Stilleri */
+.navbar {
+    background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+    padding: 15px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: white;
+    box-shadow: 0 2px 10px rgba(30, 58, 138, 0.3);
+}
+
+    .navbar h1 {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 700;
+        color: #ffffff;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        user-select: none;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+
+/* Tab Stilleri */
+.tab {
+    cursor: pointer;
+    margin-left: 20px;
+    font-size: 1rem;
+    padding: 8px 15px;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    font-weight: 500;
+}
+
+    .tab:hover {
+        background-color: rgba(255, 255, 255, 0.2);
+        transform: translateY(-1px);
+    }
+
+/* Profil Menü Stilleri */
+.profile-menu {
+    position: relative;
+    display: inline-block;
+}
+
+    .profile-menu button {
+        background: rgba(255, 255, 255, 0.1);
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        color: white;
+        cursor: pointer;
+        font-weight: 600;
+        padding: 8px 16px;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+    }
+
+        .profile-menu button:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+.profile-dropdown {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: 100%;
+    background-color: white;
+    color: #333;
+    min-width: 180px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    border-radius: 12px;
+    overflow: hidden;
+    z-index: 1000;
+    margin-top: 8px;
+}
+
+    .profile-dropdown a {
+        display: block;
+        padding: 12px 18px;
+        text-decoration: none;
+        color: #374151;
+        font-weight: 500;
+        transition: background-color 0.2s ease;
+    }
+
+        .profile-dropdown a:hover {
+            background-color: #f3f4f6;
+        }
+
+.profile-menu:hover .profile-dropdown {
+    display: block;
+}
+
+/* Buton Stilleri - Ana Sınıf */
+.btn {
+    display: inline-block;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+    text-align: center;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    margin: 2px;
+    opacity: 1 !important; /* Siliklik problemini çözer */
+}
+
+    .btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .btn:active {
+        transform: translateY(0);
+    }
+
+/* Listele Butonu - Özel Stil */
+#listeleBtn,
+#isListeleBtn,
+.btn-primary {
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+    color: white;
+    font-size: 16px;
+    padding: 12px 24px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    border: none;
+    opacity: 1 !important;
+}
+
+    #listeleBtn:hover,
+    #isListeleBtn:hover,
+    .btn-primary:hover {
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        box-shadow: 0 6px 12px rgba(59, 130, 246, 0.4);
+    }
+
+/* Diğer Buton Varyasyonları */
+.btn-success {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+}
+
+    .btn-success:hover {
+        background: linear-gradient(135deg, #059669, #047857);
+        box-shadow: 0 4px 8px rgba(16, 185, 129, 0.3);
+    }
+
+.btn-danger {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: white;
+}
+
+    .btn-danger:hover {
+        background: linear-gradient(135deg, #dc2626, #b91c1c);
+        box-shadow: 0 4px 8px rgba(239, 68, 68, 0.3);
+    }
+
+.btn-warning {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: white;
+}
+
+    .btn-warning:hover {
+        background: linear-gradient(135deg, #d97706, #b45309);
+    }
+
+/* Toggle Butonu (+ işareti) */
+.btn-toggle,
+.toggle-btn,
+.accordion-btn {
+    background: linear-gradient(135deg, #6366f1, #4f46e5);
+    color: white;
+    border: none;
+    padding: 8px 12px;
+    font-size: 16px;
+    font-weight: 700;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    min-width: 35px;
+    opacity: 1 !important;
+}
+
+    .btn-toggle:hover,
+    .toggle-btn:hover,
+    .accordion-btn:hover {
+        background: linear-gradient(135deg, #4f46e5, #4338ca);
+        transform: scale(1.05);
+        box-shadow: 0 4px 8px rgba(99, 102, 241, 0.4);
+    }
+
+/* Form Elementleri */
+input[type="text"],
+input[type="date"],
+input[type="number"],
+input[type="email"],
+input[type="password"],
+select {
+    padding: 12px 16px;
+    border: 2px solid #e5e7eb;
+    border-radius: 8px;
+    width: 100%;
+    max-width: 280px;
+    margin-bottom: 12px;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    background-color: #fafafa;
+}
+
+    input:focus,
+    select:focus {
+        outline: none;
+        border-color: #3b82f6;
+        background-color: white;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+/* Tablo Stilleri */
+table {
+    width: 100%;
+    margin-top: 20px;
+    border-collapse: collapse;
+    background-color: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+}
+
+.table-header-row th,
+.table-header-cell {
+    background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+    color: #374151;
+    font-weight: 700;
+    text-align: left;
+    padding: 16px 12px;
+    border-bottom: 2px solid #e5e7eb;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.table-row td,
+.table-cell {
+    padding: 14px 12px;
+    border-bottom: 1px solid #f3f4f6;
+    vertical-align: middle;
+    font-size: 14px;
+}
+
+.table-row:hover {
+    background-color: #f0f9ff;
+    transition: background-color 0.2s ease;
+}
+
+.table-row:nth-child(even) {
+    background-color: #fafbfc;
+}
+
+    .table-row:nth-child(even):hover {
+        background-color: #f0f9ff;
+    }
+
+/* Toggle Butonu Hücresi */
+.toggle-btn-cell {
+    text-align: center;
+    width: 50px;
+}
+
+/* Detay Satırları */
+.detail-row,
+.detay-row {
+    background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+}
+
+.detail-cell {
+    padding: 20px;
+    border: none;
+}
+
+/* Çalışma Listesi */
+.calisma-list {
+    margin-top: 12px;
+}
+
+.calisma-item {
+    margin-bottom: 12px;
+    border-left: 4px solid #3b82f6;
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.calisma-toggle {
+    padding: 12px 16px;
+    cursor: pointer;
+    font-weight: 600;
+    color: #1f2937;
+    background: linear-gradient(135deg, #ffffff, #f9fafb);
+    transition: all 0.3s ease;
+}
+
+    .calisma-toggle:hover {
+        background: linear-gradient(135deg, #f3f4f6, #e5e7eb);
+    }
+
+.calisma-detay {
+    padding: 16px;
+    background: #fafbfc;
+    border-top: 1px solid #e5e7eb;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+    .calisma-detay div {
+        margin-bottom: 8px;
+        color: #4b5563;
+    }
+
+/* İş Kutusu */
+.is-kutusu,
+.is-detay {
+    background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+    border-left: 4px solid #3b82f6;
+    padding: 16px;
+    border-radius: 12px;
+    margin: 12px 0;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    font-size: 14px;
+    transition: all 0.3s ease;
+}
+
+    .is-detay.kullanici {
+        background: linear-gradient(135deg, #a7d8ff, #74c0fc);
+        border-left: 4px solid #1e40af;
+        box-shadow: 0 4px 8px rgba(59, 130, 246, 0.2);
+    }
+
+    .is-kutusu:hover,
+    .is-detay:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+    }
+
+/* Dosya Upload Alanı */
+.upload-area {
+    margin-top: 15px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+    .upload-area input[type="file"] {
+        display: none;
+    }
+
+    .upload-area label {
+        background: linear-gradient(135deg, #e0e7ff, #c7d2fe);
+        padding: 10px 16px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+        border: 2px dashed #a5b4fc;
+    }
+
+        .upload-area label:hover {
+            background: linear-gradient(135deg, #c7d2fe, #a5b4fc);
+            transform: translateY(-1px);
+        }
+
+    .upload-area span {
+        font-size: 13px;
+        color: #6b7280;
+        font-weight: 500;
+    }
+
+/* Input with Icon */
+.input-with-icon {
+    position: relative;
+    width: fit-content;
+    display: flex;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+    .input-with-icon input[type="text"] {
+        padding-right: 40px;
+        cursor: pointer;
+    }
+
+    .input-with-icon label {
+        position: absolute;
+        right: 12px;
+        cursor: pointer;
+        color: #3b82f6;
+        font-size: 18px;
+        transition: color 0.3s ease;
+    }
+
+        .input-with-icon label:hover {
+            color: #1d4ed8;
+        }
+
+/* Doküman Linkleri */
+.doc-link {
+    color: #3b82f6;
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.3s ease;
+}
+
+    .doc-link:hover {
+        color: #1d4ed8;
+        text-decoration: underline;
+    }
+
+/* Etiketler */
+.etiket {
+    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    color: white;
+    padding: 4px 10px;
+    border-radius: 15px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-block;
+    margin: 2px;
+}
+
+/* Responsive Tasarım */
+@media (max-width: 768px) {
+    .container {
+        width: 95%;
+        margin: 20px auto;
+        padding: 15px;
+    }
+
+    .navbar {
+        padding: 12px 20px;
+    }
+
+        .navbar h1 {
+            font-size: 22px;
+        }
+
+    table {
+        font-size: 12px;
+    }
+
+    .table-cell,
+    .table-header-cell {
+        padding: 8px 6px;
+    }
+
+    .btn {
+        padding: 8px 12px;
+        font-size: 12px;
+    }
+
+    #listeleBtn,
+    #isListeleBtn {
+        padding: 10px 16px;
+        font-size: 14px;
+    }
+}
+
+/* Form Görünürlüğü */
+#isguncelleAnalizDokuman {
+    display: block !important;
+}
+
+/* Mesaj Alanı */
+#mesajAlani {
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin: 10px 0;
+    font-weight: 500;
+    display: none;
+}
+
+/* Animasyonlar */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.fade-in {
+    animation: fadeIn 0.3s ease-in-out;
+}
+/*
+body {
     font-family: 'Segoe UI', sans-serif;
     background-color: #f4f7fc;
     color: #333;
@@ -203,3 +727,381 @@ table tbody tr:hover {
 }
 
 
+*/
+/*body {
+    font-family: 'Segoe UI', sans-serif;
+    background-color: #f4f7fc;
+    color: #333;
+    margin: 0;
+    padding: 0;
+}
+
+.icerik-blok {
+    margin-top: 20px;
+}
+
+.container {
+    width: 90%;
+    max-width: 1500px;
+    margin: 40px auto;
+    padding: 20px;
+    background-color: #fff;
+    border-radius: 12px;
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.05);
+}
+
+.tab {
+    cursor: pointer;
+    margin-left: 20px;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+    .tab:hover {
+        background-color: rgba(255, 255, 255, 0.2);
+        padding: 5px 10px;
+        border-radius: 6px;
+    }
+
+.navbar {
+    background-color: #1e3a8a;
+    padding: 15px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: white;
+}
+
+    .navbar h1 {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 700;
+        color: #f4f7fc;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        user-select: none;
+        text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+    }
+
+.profile-menu {
+    position: relative;
+    display: inline-block;
+}
+
+    .profile-menu button {
+        background: none;
+        border: none;
+        color: white;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+.profile-dropdown {
+    display: none;
+    position: absolute;
+    right: 0;
+    background-color: white;
+    color: #333;
+    min-width: 150px;
+    box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+    overflow: hidden;
+    z-index: 10;
+}
+
+    .profile-dropdown a {
+        display: block;
+        padding: 10px 15px;
+        text-decoration: none;
+        color: inherit;
+    }
+
+        .profile-dropdown a:hover {
+            background-color: #e2e8f0;
+        }
+
+.profile-menu:hover .profile-dropdown {
+    display: block;
+}*/
+
+/* Buton stilleri */
+
+
+/*.btn-primary {
+    background-color: #3b82f6;
+    color: white;
+}
+
+    .btn-primary:hover {
+        background-color: #2563eb;
+    }
+
+.btn-success {
+    background-color: #28a745;
+    color: white;
+}
+
+    .btn-success:hover {
+        background-color: #218838;
+    }
+
+.btn-danger {
+    background-color: #dc3545;
+    color: white;
+}
+
+    .btn-danger:hover {
+        background-color: #c82333;
+    }*/
+
+/* Form alanları */
+/*input[type="text"],
+input[type="date"],
+input[type="number"] {
+    padding: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    width: 100%;
+    max-width: 250px;
+    margin-bottom: 10px;
+}*/
+
+/* Tablo düzeni */
+/*table {
+    width: 100%;
+    margin-top: 20px;
+    border-collapse: collapse;
+    background-color: white;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
+}
+
+th {
+    background-color: #f0f0f0;
+    text-align: left;
+    padding: 12px;
+}
+
+td {
+    padding: 12px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+tr:hover {
+    background-color: #eff6ff;
+}*/
+
+/* Accordion detay satırı */
+/*.detay-row {
+    background-color: #f8f9fa;
+    transition: all 0.3s ease-in-out;
+}*/
+
+/* İş kutusu */
+/*.is-kutusu {
+    background: linear-gradient(135deg, #a7d8ff, #74c0fc);
+    border-left: 4px solid #339af0;
+    padding: 12px;
+    border-radius: 8px;
+    margin: 8px 0;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    font-size: 14px;
+}*/
+
+/* Dosya yükleme alanı */
+/*.upload-area {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+    .upload-area input[type="file"] {
+        display: none;
+    }
+
+    .upload-area label {
+        background-color: #e0e7ff;
+        padding: 8px 12px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        transition: background-color 0.3s;
+    }
+
+        .upload-area label:hover {
+            background-color: #c7d2fe;
+        }
+
+    .upload-area span {
+        font-size: 14px;
+        color: #555;
+    }*/
+
+/* Input iconlu */
+/*.input-with-icon {
+    position: relative;
+    width: fit-content;
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+    .input-with-icon input[type="text"] {
+        padding-right: 30px;
+        cursor: pointer;
+    }
+
+    .input-with-icon label {
+        position: absolute;
+        right: 8px;
+        cursor: pointer;
+        color: #1e3a8a;
+        font-size: 18px;
+    }*/
+
+/* Accordion buton */
+/*.accordion-btn {
+    background: #007bff;
+    color: white;
+    border: none;
+    padding: 4px 8px;
+    cursor: pointer;
+    border-radius: 3px;
+    font-weight: bold;
+}
+
+    .accordion-btn:hover {
+        background: #0056b3;
+    }*/
+
+/* Doküman alanı için görünürlük */
+/*#isguncelleAnalizDokuman {
+    display: block !important;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 8px;
+    border: 1px solid #ddd;
+}
+
+th {
+    background-color: #f0f0f0;
+}
+
+.table-cell {
+    padding: 8px;
+    border: 1px solid #ddd;
+}
+
+.toggle-btn-cell {
+    text-align: center;
+}
+
+.toggle-btn {
+    background-color: #007bff;
+    color: white;
+    font-weight: bold;
+    border: none;
+    padding: 6px 10px;
+    font-size: 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.2s ease-in-out;
+}
+
+    .toggle-btn:hover {
+        background-color: #0056b3;
+    }
+.btn {
+    opacity: 1 !important;*/ /* Silikliği giderir */
+    /*font-weight: 600;
+}
+#listeleBtn, .btn-primary {
+    background-color: #3b82f6;
+    color: white;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+    #listeleBtn:hover, .btn-primary:hover {
+        background-color: #2563eb;
+    }
+
+.doc-link {
+    color: #007bff;
+    text-decoration: none;
+}
+
+.btn {
+    border: none;
+    padding: 4px 8px;
+    cursor: pointer;
+    border-radius: 3px;
+    color: white;
+}
+
+.btn-success {
+    background: #28a745;
+    margin-right: 5px;
+}
+
+.btn-danger {
+    background: #dc3545;
+}
+table.styled-table th,
+table.styled-table td {
+    border: 1px solid #e2e8f0;
+    padding: 12px;
+    text-align: left;
+}*/
+
+/* İş detayları */
+/*.detay-kapsayici {
+    padding: 15px;
+    border: 1px solid #ddd;
+    background-color: #f8f9fa;
+}
+
+.is-detay {
+    background: #ffffff;
+    border-left: 4px solid #e9ecef;
+    padding: 12px;
+    border-radius: 8px;
+    margin: 8px 0;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+    .is-detay.kullanici {
+        background: linear-gradient(135deg, #a7d8ff, #74c0fc);
+        border-left: 4px solid #339af0;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .is-detay strong {
+        color: #495057;
+    }
+
+    .is-detay.kullanici strong {
+        color: #1864ab;
+    }
+
+.etiket {
+    background: #339af0;
+    color: white;
+    padding: 2px 6px;
+    border-radius: 10px;
+    font-size: 12px;
+}*/

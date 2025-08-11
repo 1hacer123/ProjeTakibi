@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+﻿<!--<!DOCTYPE html>
 <html lang="tr">
 <head>
     <meta charset="UTF-8" />
@@ -17,18 +17,23 @@
             .then(data => {
                 document.getElementById("navbarAlani").innerHTML = data;
 
-                
-                const sekmeler = document.querySelectorAll(".tab");
-                sekmeler.forEach(tab => {
-                    tab.addEventListener("click", () => {
-                        const hedef = tab.getAttribute("data-target");
-                        const htmlYolu = `/View/html/${hedef}.html`;
-                        sayfaYukle(htmlYolu);
-                        history.pushState(null, "", htmlYolu);
-                       
+                const navbarScript = document.createElement("script");
+                navbarScript.src = "/View/js/navbar.js";
+                document.body.appendChild(navbarScript);
+                //bunu ekledik
+                setTimeout(() => {
+                    const sekmeler = document.querySelectorAll(".tab");
+                    sekmeler.forEach(tab => {
+                        tab.addEventListener("click", () => {
+                            const hedef = tab.getAttribute("data-target");
+                            const htmlYolu = `/View/html/${hedef}.html`;
+                            sayfaYukle(htmlYolu);
+                            history.pushState(null, "", htmlYolu);
+                        });
                     });
-                });
+                }, 500);
             });
+
 
         function sayfaYukle(sayfa) {
             fetch(sayfa)
@@ -38,7 +43,7 @@
                 })
                 .then(data => {
                     document.getElementById("icerikAlani").innerHTML = data;
-        //burda karar verse kime yönlendireceğine 
+        //burda karar verse kime yönlendireceğine
 
                     const script = document.createElement("script");
                     script.type = "module";
@@ -49,6 +54,8 @@
                         script.src = "/View/js/is.js";
                     } else if (sayfa.includes("calisma.html")) {
                         script.src = "/View/js/calisma.js";
+                    } else if (sayfa.includes("profil.html")) {
+                        script.src = "/View/js/profil.js";
                     }
                     script.onload = () => {
                         requestAnimationFrame(() => {
@@ -58,6 +65,9 @@
                                 window.initCalisma();
                             } else if (sayfa.includes("is.html") && window.initIs) {
                                 window.initIs();
+                            } else if (sayfa.includes("profil.html") && window.initProfil) {//profil.html için eklendi
+                                window.initProfil();
+
                             }
                         });
                     };
@@ -70,22 +80,154 @@
         }
 
         document.addEventListener("DOMContentLoaded", () => {
-            const mevcutYol = window.location.pathname;
+            const rolId = parseInt(localStorage.getItem("RolId") || "-1");
 
-            if (mevcutYol.includes("calisma.html")) {
-                sayfaYukle("/View/html/calisma.html");
-            } else if (mevcutYol.includes("is.html")) {
-                sayfaYukle("/View/html/is.html");
-            } else {
-                sayfaYukle("/View/html/proje.html");
-                history.replaceState(null, "", "/View/html/proje.html");
+            let hedef = "/View/html/proje.html"; // varsayılan
+
+            if (rolId === 1 || rolId === 3) {
+                hedef = "/View/html/is.html";//rolId 1 ve 3 için işe yönendirir
             }
+
+            sayfaYukle(hedef);
+            history.replaceState(null, "", hedef);
         });
 
         window.onpopstate = () => {
             sayfaYukle(window.location.pathname);
         };
     </script>
- 
+
+</body>
+</html>-->
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8" />
+    <title>Proje Takibi</title>
+    <link rel="stylesheet" href="/view/css/style.css" />
+</head>
+<body>
+
+    <div id="navbarAlani"></div>
+    <div id="icerikAlani"></div>
+
+    <script>
+
+        fetch("/View/Partials/navbar.html")
+            .then(response => response.text())
+            .then(data => {
+                document.getElementById("navbarAlani").innerHTML = data;
+
+                const navbarScript = document.createElement("script");
+                navbarScript.src = "/View/js/navbar.js";
+                document.body.appendChild(navbarScript);
+                //bunu ekledik
+                setTimeout(() => {
+                    const sekmeler = document.querySelectorAll(".tab");
+                    sekmeler.forEach(tab => {
+                        tab.addEventListener("click", () => {
+                            const hedef = tab.getAttribute("data-target");
+                            const htmlYolu = `/View/html/${hedef}.html`;
+                            sayfaYukle(htmlYolu);
+                            history.pushState(null, "", htmlYolu);
+                        });
+                    });
+                }, 500);
+            });
+
+
+        function sayfaYukle(sayfa) {
+            fetch(sayfa)
+                .then(response => {
+                    if (!response.ok) throw new Error(`Sayfa bulunamadı: ${sayfa}`);
+                    return response.text();
+                })
+                .then(data => {
+                    document.getElementById("icerikAlani").innerHTML = data;
+
+                    const script = document.createElement("script");
+                    script.type = "module";
+
+                    if (sayfa.includes("proje.html")) {
+                        script.src = "/View/js/proje.js";
+                    } else if (sayfa.includes("is.html")) {
+                        script.src = "/View/js/is.js";
+                    } else if (sayfa.includes("calisma.html")) {
+                        script.src = "/View/js/calisma.js";
+                    } else if (sayfa.includes("profil.html")) {
+                        script.src = "/View/js/profil.js";
+                    }
+                    script.onload = () => {
+                        requestAnimationFrame(() => {
+                            if (sayfa.includes("proje.html") && window.initProje) {
+                                window.initProje();
+                            } else if (sayfa.includes("calisma.html") && window.initCalisma) {
+                                window.initCalisma();
+                            } else if (sayfa.includes("is.html") && window.initIs) {
+                                window.initIs();
+                            } else if (sayfa.includes("profil.html") && window.initProfil) {//profil.html için eklendi
+                                window.initProfil();
+
+                            }
+                        });
+                    };
+
+                    document.body.appendChild(script);
+                })
+                .catch(err => {
+                    document.getElementById("icerikAlani").innerHTML = `<p style="color:red;">${err.message}</p>`;
+                });
+        }
+
+        // Kullanıcı bilgilerini al ve rol bazında yönlendirme yap
+        async function kullaniciBilgileriniAlVeYonlendir() {
+            try {
+                const response = await fetch("/Kullanici/Current", {
+                    method: "GET",
+                    credentials: "include" // Cookie'leri dahil et
+                });
+
+                if (!response.ok) {
+                    // Giriş yapılmamışsa login sayfasına yönlendir
+                    window.location.href = "/login.html";
+                    return;
+                }
+
+                const kullaniciBilgisi = await response.json();
+                console.log("Kullanıcı bilgileri:", kullaniciBilgisi);
+
+                if (kullaniciBilgisi.isAuthenticated) {
+                    const rolId = parseInt(kullaniciBilgisi.rolId);
+                    console.log("RolId:", rolId);
+
+                    let hedef = "/View/html/proje.html"; // varsayılan
+
+                    if (rolId === 1 || rolId === 3) {
+                        hedef = "/View/html/is.html"; // rolId 1 ve 3 için işe yönlendir
+                    }
+
+                    sayfaYukle(hedef);
+                    history.replaceState(null, "", hedef);
+                } else {
+                    // Giriş yapılmamışsa login sayfasına yönlendir
+                    window.location.href = "/login.html";
+                }
+            } catch (error) {
+                console.error("Kullanıcı bilgileri alınırken hata:", error);
+                // Hata durumunda login sayfasına yönlendir
+                window.location.href = "/login.html";
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            // Artık localStorage yerine API'den kullanıcı bilgilerini al
+            kullaniciBilgileriniAlVeYonlendir();
+        });
+
+        window.onpopstate = () => {
+            sayfaYukle(window.location.pathname);
+        };
+    </script>
+
 </body>
 </html>

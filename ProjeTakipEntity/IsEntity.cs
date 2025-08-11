@@ -30,6 +30,7 @@ namespace ProjeTakipEntity
                 cmd.Parameters.AddWithValue("@GerceklesenBitis", dto.GerceklesenBitis);
                 cmd.Parameters.AddWithValue("@Sure", dto.Sure);
                 cmd.Parameters.AddWithValue("@CalismaId", dto.CalismaId);//eklendi
+                cmd.Parameters.AddWithValue("KisiId", dto.KisiId);
 
                 try
                 {
@@ -62,6 +63,7 @@ namespace ProjeTakipEntity
                 cmd.Parameters.AddWithValue("@GerceklesenBitis", dto.GerceklesenBitis);
                 cmd.Parameters.AddWithValue("@Sure", dto.Sure);
                 cmd.Parameters.AddWithValue("@CalismaId", dto.CalismaId);//eklendi
+                cmd.Parameters.AddWithValue("KisiId", dto.KisiId);
 
 
                 try
@@ -96,14 +98,15 @@ namespace ProjeTakipEntity
                             {
                                 IsId = reader.GetFieldValue<long>("isId"),
                                 Ad = reader.GetString(reader.GetOrdinal("Ad")),
-                                TurId =(isTuru)reader.GetInt32(reader.GetOrdinal("TurId")),
+                                TurId = (isTuru)reader.GetInt32(reader.GetOrdinal("TurId")),
                                 AnalizDokumani = reader.GetString(reader.GetOrdinal("AnalizDokumani")),
                                 PlanlananBaslangic = reader.GetDateTime(reader.GetOrdinal("PlanlananBaslangic")),
                                 PlanlananBitis = reader.GetDateTime(reader.GetOrdinal("PlanlananBitis")),
                                 GerceklesenBaslangic = reader.GetDateTime(reader.GetOrdinal("GerceklesenBaslangic")),
                                 GerceklesenBitis = reader.GetDateTime(reader.GetOrdinal("GerceklesenBitis")),
                                 Sure = reader.GetInt32(reader.GetOrdinal("Sure")),
-                                CalismaId=reader.GetFieldValue<long>("CalismaId")//eklendi
+                                CalismaId = reader.GetFieldValue<long>("CalismaId"),//eklendi
+                                KisiId = reader.GetFieldValue<long>("KisiId")
                             };
                         }
                         else
@@ -161,6 +164,7 @@ namespace ProjeTakipEntity
                                 ? (DateTime?)null : reader.GetDateTime(reader.GetOrdinal("GerceklesenBitis"));
                             item.Sure = reader.GetInt32(reader.GetOrdinal("Sure"));
                             item.CalismaId = reader.GetFieldValue<long>("CalismaId");//eklendi
+                            item.KisiId = reader.GetFieldValue<long>("KisiId");
                             liste.Add(item);
                         }
                     }

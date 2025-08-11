@@ -1,4 +1,18 @@
 import { formatDate } from './formatDate.js';
+//MESAJ ALANI 
+function mesajGoster(mesaj, tur = "hata") {
+    const mesajAlani = document.getElementById("mesajAlani");
+    if (!mesajAlani)
+        return;
+    mesajAlani.style.display = "block";
+    mesajAlani.style.color = tur === "hata" ? "red" : "green";
+    mesajAlani.innerText = mesaj;
+    // 5 saniye sonra mesajı gizle
+    setTimeout(() => {
+        mesajAlani.style.display = "none";
+        mesajAlani.innerText = "";
+    }, 5000);
+}
 window.toggleEkleForm = function () {
     const form = document.getElementById("ekleFormAlani");
     if (form) {
@@ -6,26 +20,37 @@ window.toggleEkleForm = function () {
     }
 };
 export function initProje() {
+    const ekleBtn = document.getElementById("ekleBtn");
+    const kaydetBtn = document.getElementById("kaydetBtn");
     kisileriGetir();
     const listeleBtn = document.getElementById("listeleBtn");
     if (!listeleBtn) {
         console.error("Listele butonu bulunamadı.");
         return;
     }
+    // Güncellenmiş frontend kodu
     listeleBtn.addEventListener("click", async () => {
         try {
-            const response = await fetch("/Proje");
+            const response = await fetch(`/Proje`);
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
             const gelenProjeler = await response.json();
             const projeler = gelenProjeler.map((p) => ({
                 ProjeId: p.projeId,
                 IsOnceligi: p.isOnceligi,
-                KisiId: p.kisiId,
+                ProjeYoneticisiId: p.projeYoneticisiId,
                 PlanlananBaslangic: new Date(p.planlananBaslangic),
                 PlanlananBitis: new Date(p.planlananBitis),
                 GerceklesenBaslangic: new Date(p.gerceklesenBaslangic),
                 GerceklesenBitis: new Date(p.gerceklesenBitis),
                 Dokuman: p.dokuman
             }));
+            // Artık filtreleme backend'de yapılıyor
+            const filtrelenmisProjeler = projeler;
+            console.log("Backend'den gelen projeler:", gelenProjeler);
+            window.gelenProjeler = gelenProjeler;
+            // Çalışmaları getir
             const calismaRes = await fetch("/Calisma");
             const gelenCalismalar = await calismaRes.json();
             tumCalismalar = gelenCalismalar.map((c) => ({
@@ -38,20 +63,22 @@ export function initProje() {
                 GerceklesenBaslangic: new Date(c.gerceklesenBaslangic),
                 GerceklesenBitis: new Date(c.gerceklesenBitis)
             }));
-            listeyiGoster(projeler, tumCalismalar);
+            listeyiGoster(filtrelenmisProjeler, tumCalismalar);
         }
         catch (err) {
             console.error("Proje verisi alınamadı", err);
+            // Hata durumunda kullanıcıya bilgi verebilirsiniz
+            alert("Proje verisi alınamadı. Lütfen tekrar deneyin.");
         }
     });
-    const ekleBtn = document.getElementById("ekleBtn");
+    // PROJE EKLE
     ekleBtn === null || ekleBtn === void 0 ? void 0 : ekleBtn.addEventListener("click", async () => {
         const formData = new FormData();
         if (!ekleBtn) {
             console.error("ekle butonuna ulaşılamadı");
         }
         formData.append("IsOnceligi", document.getElementById("ekleOncelik").value);
-        formData.append("KisiId", document.getElementById("ekleKisiId").value);
+        formData.append("ProjeYoneticisiId", document.getElementById("ekleProjeYoneticisiId").value);
         formData.append("PlanlananBaslangic", document.getElementById("eklePlanBaslangic").value);
         formData.append("PlanlananBitis", document.getElementById("eklePlanBitis").value);
         formData.append("GerceklesenBaslangic", document.getElementById("ekleGercekBaslangic").value);
@@ -60,22 +87,30 @@ export function initProje() {
         if (fileInput.files && fileInput.files.length > 0) {
             formData.append("Dokuman", fileInput.files[0]);
         }
-        const response = await fetch("/Proje", {
-            method: "POST",
-            body: formData
-        });
-        if (response.ok) {
-            alert("Proje eklendi!");
-            location.reload();
+        try {
+            const response = await fetch("/Proje", {
+                method: "POST",
+                body: formData,
+                credentials: 'include'
+            });
+            if (response.ok) {
+                alert("Proje eklendi!");
+                location.reload();
+            }
+            else if (response.status === 403) {
+                alert("Bu işlem için yetkiniz yok!");
+            }
+            else {
+                const errorData = await response.json();
+                alert("Ekleme hatası: " + (errorData.mesaj || "Bilinmeyen hata"));
+            }
         }
-        else {
-            const errorData = await response.json();
-            alert("Ekleme hatası!");
-            console.error(await response.text());
+        catch (error) {
+            console.error("Proje ekleme hatası:", error);
+            alert("Sunucu hatası!");
         }
     });
-    // Güncelle kaydet kısmı
-    const kaydetBtn = document.getElementById("kaydetBtn");
+    // PROJE GÜNCELLE
     kaydetBtn === null || kaydetBtn === void 0 ? void 0 : kaydetBtn.addEventListener("click", async () => {
         const idStr = document.getElementById("guncelleId").value;
         if (!kaydetBtn) {
@@ -87,7 +122,7 @@ export function initProje() {
             return;
         }
         const formData = new FormData();
-        formData.append("KisiId", document.getElementById("guncelleKisiId").value);
+        formData.append("ProjeYoneticisiId", document.getElementById("guncelleProjeYoneticisiId").value);
         formData.append("IsOnceligi", document.getElementById("guncelleOncelik").value);
         formData.append("PlanlananBaslangic", document.getElementById("guncellePlanBaslangic").value);
         formData.append("PlanlananBitis", document.getElementById("guncellePlanBitis").value);
@@ -100,16 +135,19 @@ export function initProje() {
         try {
             const response = await fetch(`/Proje/${id}`, {
                 method: "PUT",
-                body: formData
+                body: formData,
+                credentials: 'include'
             });
             if (response.ok) {
                 alert("Proje güncellendi.");
                 location.reload();
             }
+            else if (response.status === 403) {
+                alert("Bu işlem için yetkiniz yok!");
+            }
             else {
                 const errorText = await response.text();
                 alert("Güncelleme başarısız: " + errorText);
-                console.error(errorText);
             }
         }
         catch (err) {
@@ -124,37 +162,42 @@ function listeyiGoster(projeler, calismalar) {
     const container = document.getElementById("projeAlani");
     container.innerHTML = "";
     const table = document.createElement("table");
-    table.border = "1";
+    table.className = "table table-bordered"; // Bootstrap ya da özel stil için
     const header = `
-      <tr>
-        <th></th>
-        <th>ID</th>
-        <th>Öncelik</th>
-        <th>Kişi</th>
-        <th>Plan. Başlangıç</th>
-        <th>Plan. Bitiş</th>
-        <th>Gerç. Başlangıç</th>
-        <th>Gerç. Bitiş</th>
-        <th>Doküman</th>
-        <th>İşlem</th>
+      <tr class="table-header-row">
+        <th class="table-header-cell"></th>
+        <th class="table-header-cell">ID</th>
+        <th class="table-header-cell">Öncelik</th>
+        <th class="table-header-cell">Yönetici</th>
+        <th class="table-header-cell">Plan. Başlangıç</th>
+        <th class="table-header-cell">Plan. Bitiş</th>
+        <th class="table-header-cell">Gerç. Başlangıç</th>
+        <th class="table-header-cell">Gerç. Bitiş</th>
+        <th class="table-header-cell">Doküman</th>
+        <th class="table-header-cell">İşlem</th>
       </tr>`;
     table.innerHTML = header;
     projeler.forEach(p => {
         const detayId = `detay-${p.ProjeId}`;
         const row = document.createElement("tr");
+        row.className = "table-row";
         row.innerHTML = `
-            <td><button onclick="toggleDetay('${detayId}')">+</button></td>
-            <td>${p.ProjeId}</td>
-            <td>${p.IsOnceligi}</td>
-            <td>${kisiAdiniBul(p.KisiId)}</td>
-            <td>${formatDate(p.PlanlananBaslangic)}</td>
-            <td>${formatDate(p.PlanlananBitis)}</td>
-            <td>${formatDate(p.GerceklesenBaslangic)}</td>
-            <td>${formatDate(p.GerceklesenBitis)}</td>
-            <td><a href="/dokumanlar/${p.Dokuman}" target="_blank">${p.Dokuman}</a></td>
-            <td>
-                <button onclick="projeGuncelle(${p.ProjeId})">Güncelle</button>
-                <button onclick="projeSil(${p.ProjeId})">Sil</button>
+            <td class="table-cell toggle-btn-cell">
+                <button onclick="toggleDetay('${detayId}')" class="btn btn-toggle">+</button>
+            </td>
+            <td class="table-cell">${p.ProjeId}</td>
+            <td class="table-cell">${p.IsOnceligi}</td>
+            <td class="table-cell">${kisiAdiniBul(p.ProjeYoneticisiId)}</td>
+            <td class="table-cell">${formatDate(p.PlanlananBaslangic)}</td>
+            <td class="table-cell">${formatDate(p.PlanlananBitis)}</td>
+            <td class="table-cell">${formatDate(p.GerceklesenBaslangic)}</td>
+            <td class="table-cell">${formatDate(p.GerceklesenBitis)}</td>
+            <td class="table-cell">
+                <a href="/dokumanlar/${p.Dokuman}" target="_blank" class="doc-link">${p.Dokuman}</a>
+            </td>
+            <td class="table-cell">
+                <button onclick="projeGuncelle(${p.ProjeId})" class="btn btn-success">Güncelle</button>
+                <button onclick="projeSil(${p.ProjeId})" class="btn btn-danger">Sil</button>
             </td>
         `;
         table.appendChild(row);
@@ -162,24 +205,26 @@ function listeyiGoster(projeler, calismalar) {
         const detayRow = document.createElement("tr");
         detayRow.id = detayId;
         detayRow.style.display = "none";
+        detayRow.className = "detail-row";
         // Projeye bağlı çalışmalar
         const projeyeAitCalismalar = calismalar.filter(c => c.ProjeId === p.ProjeId);
-        let detayHTML = `<td colspan="10"><strong> Projeye Ait Çalışmalar:</strong><br>`;
-        ;
+        let detayHTML = `<td colspan="10" class="detail-cell">
+            <strong>Projeye Ait Çalışmalar:</strong>
+            <div class="calisma-list">`;
         projeyeAitCalismalar.forEach((calisma, index) => {
             const calismaDetayId = `calisma-detay-${p.ProjeId}-${index}`;
             detayHTML += `
-                <div style="margin:5px 0;">
-                    <div onclick="toggleDetay('${calismaDetayId}')" style="cursor:pointer;">📁 ${calisma.CalismaAd}</div>
-                    <div id="${calismaDetayId}" style="display:none; margin-left:20px;">
-                        • Plan: ${formatDate(new Date(calisma.PlanlananBaslangic))} → ${formatDate(new Date(calisma.PlanlananBitis))}<br>
-                        • Gerçek: ${formatDate(new Date(calisma.GerceklesenBaslangic))} → ${formatDate(new Date(calisma.GerceklesenBitis))}<br>
-                        • Doküman: <a href="/dokumanlar/${calisma.Dokuman}" target="_blank">${calisma.Dokuman}</a>
+                <div class="calisma-item">
+                    <div class="calisma-toggle" onclick="toggleDetay('${calismaDetayId}')">📁 ${calisma.CalismaAd}</div>
+                    <div id="${calismaDetayId}" class="calisma-detay" style="display:none;">
+                        <div>• Plan: ${formatDate(new Date(calisma.PlanlananBaslangic))} → ${formatDate(new Date(calisma.PlanlananBitis))}</div>
+                        <div>• Gerçek: ${formatDate(new Date(calisma.GerceklesenBaslangic))} → ${formatDate(new Date(calisma.GerceklesenBitis))}</div>
+                        <div>• Doküman: <a href="/dokumanlar/${calisma.Dokuman}" target="_blank" class="doc-link">${calisma.Dokuman}</a></div>
                     </div>
                 </div>
             `;
         });
-        detayHTML += `</td>`;
+        detayHTML += `</div></td>`;
         detayRow.innerHTML = detayHTML;
         table.appendChild(detayRow);
     });
@@ -188,7 +233,9 @@ function listeyiGoster(projeler, calismalar) {
 let kisiler = [];
 async function kisileriGetir() {
     try {
-        const response = await fetch("/Kisi");
+        const response = await fetch("/Kisi", {
+            credentials: 'include'
+        });
         const data = await response.json();
         kisiler = data.map((k) => ({
             KisiId: k.kisiId,
@@ -205,13 +252,15 @@ function kisiAdiniBul(kisiId) {
 }
 //PROJE GÜNCELLE 
 window.projeGuncelle = function (id) {
-    fetch(`/Proje/${id}`)
+    fetch(`/Proje/${id}`, {
+        credentials: 'include'
+    })
         .then(res => res.json())
         .then((p) => {
         const proje = {
             ProjeId: p.projeId,
             IsOnceligi: p.isOnceligi,
-            KisiId: p.kisiId,
+            ProjeYoneticisiId: p.projeYonticisiId,
             PlanlananBaslangic: new Date(p.planlananBaslangic),
             PlanlananBitis: new Date(p.planlananBitis),
             GerceklesenBaslangic: new Date(p.gerceklesenBaslangic),
@@ -226,36 +275,43 @@ window.projeGuncelle = function (id) {
         document.getElementById("guncellePlanBitis").value = proje.PlanlananBitis.toISOString().split("T")[0];
         document.getElementById("guncelleGercekBaslangic").value = proje.GerceklesenBaslangic.toISOString().split("T")[0];
         document.getElementById("guncelleGercekBitis").value = proje.GerceklesenBitis.toISOString().split("T")[0];
-        document.getElementById("guncelleKisiId").value = proje.KisiId.toString();
+        document.getElementById("guncelleProjeYoneticisiId").value =
+            proje.ProjeYoneticisiId !== undefined && proje.ProjeYoneticisiId !== null
+                ? proje.ProjeYoneticisiId.toString()
+                : "";
     })
         .catch(err => {
-        alert("Proje getirilemedi.");
+        mesajGoster("Proje getirilemedi.");
         console.error(err);
     });
 };
-//silme proje
+//PROJE SİL
 async function projeSil(projeId) {
     if (!confirm('Bu projeyi silmek istediğinize emin misiniz?')) {
         return;
     }
     try {
         const response = await fetch(`/Proje/${projeId}`, {
-            method: 'DELETE'
+            method: 'DELETE',
+            credentials: 'include'
         });
         if (response.ok) {
-            alert('İş başarıyla silindi.');
-            location.reload();
+            mesajGoster('Proje başarıyla silindi.', "basari");
+            setTimeout(() => location.reload(), 1500);
+        }
+        else if (response.status === 403) {
+            mesajGoster('Bu işlem için yetkiniz yok!');
         }
         else {
-            alert('Silme işlemi başarısız oldu.');
+            mesajGoster('Silme işlemi başarısız oldu.');
         }
     }
     catch (error) {
         alert('Sunucu hatası.');
+        console.error(error);
     }
 }
 window.projeSil = projeSil;
-//proje ekle kısmı dokümanlı
 window.toggleDetay = function (id) {
     const detayRow = document.getElementById(id);
     if (detayRow) {

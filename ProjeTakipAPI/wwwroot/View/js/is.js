@@ -14,6 +14,7 @@ window.toggleIsEkleForm = function () {
 };
 //�� L�STELE
 export function initIs() {
+    kisileriGetir();
     console.log("initIs �al��t�");
     const islisteleBtn = document.getElementById("isListeleBtn");
     if (!islisteleBtn) {
@@ -23,9 +24,14 @@ export function initIs() {
     islisteleBtn.addEventListener("click", async () => {
         try {
             const response = await fetch("/Is");
+            if (!response.ok) {
+                alert("��ler al�namad�.");
+                return;
+            }
             const gelenVeri = await response.json();
             const isler = gelenVeri.map((i) => ({
                 IsId: i.isId,
+                KisiId: i.kisiId,
                 Ad: i.ad,
                 TurId: i.turId,
                 Sure: i.sure,
@@ -34,7 +40,7 @@ export function initIs() {
                 PlanlananBitis: new Date(i.planlananBitis),
                 GerceklesenBaslangic: new Date(i.gerceklesenBaslangic),
                 GerceklesenBitis: new Date(i.gerceklesenBitis),
-                CalismaId: i.calismaId
+                CalismaId: i.calismaId,
             }));
             isleriGoster(isler);
         }
@@ -65,6 +71,7 @@ export function initIs() {
         formData.append("GerceklesenBitis", document.getElementById("ekleGercekBitis").value);
         formData.append("Sure", document.getElementById("ekleSure").value);
         formData.append("CalismaId", document.getElementById("eklecalismaId").value);
+        formData.append("KisiId", document.getElementById("eklekisiId").value);
         const fileInput = document.getElementById("ekleAnalizDokuman");
         if (fileInput.files && fileInput.files.length > 0) {
             formData.append("Dokuman", fileInput.files[0]);
@@ -111,6 +118,7 @@ export function initIs() {
         formData.append("GerceklesenBitis", document.getElementById("isguncelleGercekBitis").value);
         formData.append("Sure", document.getElementById("isguncelleSure").value);
         formData.append("CalismaId", document.getElementById("isguncelleCalismaId").value);
+        formData.append("KisiId", document.getElementById("isguncelleKisiId").value);
         const fileInput = document.getElementById("isguncelleAnalizDokuman");
         if (fileInput.files && fileInput.files.length > 0) {
             formData.append("Dokuman", fileInput.files[0]);
@@ -139,49 +147,68 @@ function isleriGoster(isler) {
     const container = document.getElementById("isAlani");
     container.innerHTML = "";
     const table = document.createElement("table");
-    table.border = "1";
-    table.innerHTML = `
-      <thead>
-        <tr>
-          <th>Id</th>
-          <th>Is Turu</th>
-          <th>Ad</th>
-          <th>Analiz Dok�man</th>  
-          <th>Plan. Baslangic</th>
-          <th>Plan. Bitis</th>
-          <th>Gercek Baslangic</th>
-          <th>Gercek Bitis</th>
-          <th>Sure</th>
-
-          <th>Islem</th>
+    table.className = "table"; // �nemli: CSS�teki tablo stillerini uygula
+    const thead = document.createElement("thead");
+    thead.innerHTML = `
+        <tr class="table-header-row">
+            <th class="table-header-cell">Id</th>
+            <th class="table-header-cell">Kisi</th>
+            <th class="table-header-cell"Is Turu</th>
+            <th class="table-header-cell">Ad</th>
+            <th class="table-header-cell">Analiz Dokumani</th>
+            <th class="table-header-cell">Plan. Baslangic</th>
+            <th class="table-header-cell">Plan. Bitis</th>
+            <th class="table-header-cell">Ger�ek Baslangic</th>
+            <th class="table-header-cell">Gercek Bitis</th>
+            <th class="table-header-cell">Sure</th>
+            <th class="table-header-cell">Islem</th>
         </tr>
-      </thead>
     `;
+    table.appendChild(thead);
     const tbody = document.createElement("tbody");
     isler.forEach(i => {
         const row = document.createElement("tr");
+        row.className = "table-row";
         const isTuru = IsTuru[i.TurId];
         row.innerHTML = `
-    <td>${i.IsId}</td>
-
-     <td>${isTuru}</td>
-    <td>${i.Ad}</td> 
-    <td><a href="/dokumanlar/${i.AnalizDokumani}" target="_blank">${i.AnalizDokumani}</a></td>
-    <td>${formatDate(i.PlanlananBaslangic)}</td>
-    <td>${formatDate(i.PlanlananBitis)}</td>
-    <td>${formatDate(i.GerceklesenBaslangic)}</td>
-    <td>${formatDate(i.GerceklesenBitis)}</td>
-    <td>${i.Sure}</td>
-
-    <td>
-      <button onclick="isGetir(${i.IsId})">G�ncelle</button>
-      <button onclick="isSil(${i.IsId})">Sil</button> 
-    </td>
-    `; //projeye de ekleyece�iz
+            <td class="table-cell">${i.IsId}</td>
+            <td class="table-cell">${kisiAdiniBul(i.KisiId)}</td>
+            <td class="table-cell">${isTuru}</td>
+            <td class="table-cell">${i.Ad}</td>
+            <td class="table-cell">${i.AnalizDokumani}</td>
+            <td class="table-cell">${formatDate(i.PlanlananBaslangic)}</td>
+            <td class="table-cell">${formatDate(i.PlanlananBitis)}</td>
+            <td class="table-cell">${formatDate(i.GerceklesenBaslangic)}</td>
+            <td class="table-cell">${formatDate(i.GerceklesenBitis)}</td>
+            <td class="table-cell">${i.Sure}</td>
+        
+             <td class="table-cell">
+                <button onclick="isGetir(${i.IsId}})" class="btn btn-success">Guncelle</button>
+                <button onclick="isSil(${i.IsId})" class="btn btn-danger">Sil</button>
+            </td>
+        `;
         tbody.appendChild(row);
     });
     table.appendChild(tbody);
     container.appendChild(table);
+}
+let kisiler = [];
+async function kisileriGetir() {
+    try {
+        const response = await fetch("/Kisi");
+        const data = await response.json();
+        kisiler = data.map((k) => ({
+            KisiId: k.kisiId,
+            Isim: k.isim
+        }));
+    }
+    catch (err) {
+        console.error("Ki�iler al�namad�", err);
+    }
+}
+function kisiAdiniBul(kisiId) {
+    const kisi = kisiler.find(k => k.KisiId === kisiId);
+    return kisi ? kisi.Isim : "Bilinmiyor";
 }
 //G�NCELLE
 window.isGetir = async function (id) {
@@ -203,8 +230,27 @@ window.isGetir = async function (id) {
             GerceklesenBaslangic: new Date(gelenIs.gerceklesenBaslangic),
             GerceklesenBitis: new Date(gelenIs.gerceklesenBitis),
             Sure: gelenIs.sure,
-            CalismaId: gelenIs.calismaId
+            CalismaId: gelenIs.calismaId,
+            KisiId: gelenIs.kisiId,
         };
+        console.log("CalismaId:", is.CalismaId);
+        console.log("KisiId:", is.KisiId);
+        console.log("Calisma input:", document.getElementById("isguncelleCalismaId"));
+        console.log("Kisi input:", document.getElementById("isguncelleKisiId"));
+        const calismaInput = document.getElementById("isguncelleCalismaId");
+        if (calismaInput && is.CalismaId !== undefined && is.CalismaId !== null) {
+            calismaInput.value = is.CalismaId.toString();
+        }
+        else {
+            console.warn("CalismaId veya input bulunamad�");
+        }
+        const kisiInput = document.getElementById("isguncelleKisiId");
+        if (kisiInput && is.KisiId !== undefined && is.KisiId !== null) {
+            kisiInput.value = is.KisiId.toString();
+        }
+        else {
+            console.warn("KisiId veya input bulunamad�");
+        }
         const form = document.getElementById("isguncelleFormAlani");
         form.style.display = "block";
         document.getElementById("isguncelleId").value = is.IsId.toString();
@@ -216,6 +262,8 @@ window.isGetir = async function (id) {
         document.getElementById("isguncelleGercekBaslangic").value = is.GerceklesenBaslangic.toISOString().split("T")[0];
         document.getElementById("isguncelleGercekBitis").value = is.GerceklesenBitis.toISOString().split("T")[0];
         document.getElementById("isguncelleSure").value = is.Sure.toString();
+        document.getElementById("isguncelleCalismaId").value = is.CalismaId.toString();
+        document.getElementById("isguncelleKisiId").value = is.KisiId.toString(); //hata al�yorolabiriz
     }
     catch (err) {
         alert("�� getirilemedi.");
@@ -295,47 +343,3 @@ async function isSil(isId) {
 }
 window.initIs = initIs;
 window.isSil = isSil;
-//i� ekle k�sm�
-/*
-getElementById("isEkleBtn")?.addEventListener("click", async () => {
-    const planBaslangicInput = document.getElementById("eklePlanBaslangic") as HTMLInputElement;
-    const planBitisInput = document.getElementById("eklePlanBitis") as HTMLInputElement;
-
-
-    const planBaslangic = new Date(planBaslangicInput.value);
-    const planBitis = new Date(planBitisInput.value);
-
-    if (planBitis < planBaslangic) {
-        alert("Planlanan biti� tarihi ba�lang��tan �nce olamaz!");
-        return;
-    }
-
-    const formData = new FormData();
-
-    formData.append("Ad", (document.getElementById("ekleAd") as HTMLInputElement).value);
-    formData.append("TurId", (document.getElementById("ekleTurId") as HTMLInputElement).value);
-    formData.append("PlanlananBaslangic", planBaslangicInput.value);
-    formData.append("PlanlananBitis", planBitisInput.value);
-    formData.append("GerceklesenBaslangic", (document.getElementById("ekleGercekBaslangic") as HTMLInputElement).value);
-    formData.append("GerceklesenBitis", (document.getElementById("ekleGercekBitis") as HTMLInputElement).value);
-    formData.append("Sure", (document.getElementById("ekleSure") as HTMLInputElement).value);
-
-    const fileInput = document.getElementById("ekleAnalizDokuman") as HTMLInputElement;
-    if (fileInput.files && fileInput.files.length > 0) {
-        formData.append("Dokuman", fileInput.files[0]);
-    }
-
-    const res = await fetch("/Is", {
-        method: "POST",
-        body: formData
-    });
-
-    if (res.ok) {
-        alert("�� eklendi!");
-        location.reload();
-    } else {
-        const errorText = await res.text();
-        alert("Ekleme hatas�:\n" + errorText);
-        console.error(errorText);
-    }
-});*/
